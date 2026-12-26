@@ -153,10 +153,10 @@ const picks = () => st.picks[gid()] ||= {};
 async function get(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r; }
 async function load() {
   const mine = ++job; save(); try { history.replaceState(null, '', '#' + slug()); } catch {}
-  $('league').innerHTML = LG.map(l => has(st.team, l) ? `<option value="${l}" style="${lgStyle(l)}">${l}</option>` : `<option value="${l}" style="${GREY}">${l} (no ${st.team} team)</option>`).join('');
+  $('league').innerHTML = LG.map(l => has(st.team, l) ? `<option value="${l}" style="${lgStyle(l)}">${l}</option>` : `<option value="${l}" style="${GREY}">${l}</option>`).join('');
   $('err').textContent = oops; $('err').hidden = !oops;
   $('league').value = st.league; $('league').style.cssText = lgStyle(st.league); $('mode').value = st.mode; $('model').value = st.model;
-  $('team').innerHTML = ALL.map(t => has(t, st.league) ? `<option value="${t}">${t}</option>` : `<option value="${t}" style="${GREY}">${t} (no ${st.league.split(' ')[0]})</option>`).join(''); $('team').value = st.team;
+  $('team').innerHTML = ALL.map(t => has(t, st.league) ? `<option value="${t}">${t}</option>` : `<option value="${t}" style="${GREY}">${t}</option>`).join(''); $('team').value = st.team;
   const id = gid();
   try { cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); } catch { stop(); $('busyt').textContent = "The data for this bracket didn't load. Reload the page to try again."; $('busy').classList.add('on'); return; }
   if (mine !== job) return; g = cache[id]; board(); compute();
