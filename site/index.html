@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Unofficial MLE S20 Playoff Odds</title>
-<meta name="claude:search" content="Unofficial Minor League Esports Season 20 playoff odds calculator. Pick a league, mode and team to see its chance of clinching for every possible finish over the last three matches, from 0-15 to 15-0. Enter match results to see the odds change. Orange, navy and green spreadsheet-style tables. Also a playoff simulator or clinch scenarios tool.">
+<meta name="claude:search" content="Unofficial Minor League Esports Season 20 playoff odds calculator. Pick a league, mode and team to see its chance of clinching for every possible finish over the last three matches, from 0-15 to 15-0. Enter match results to see the odds change. Charcoal, navy and green spreadsheet-style tables. Also a playoff simulator or clinch scenarios tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--alt:light-dark(#f3f3f3,#1d2128);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#555,#b4b8bf);--line:light-dark(#111,#4a505a);--hair:light-dark(#d9d9d9,#333943);--orange:#ff9900;--navy:#2a4b82;--steel:#839dc7;--gold:#e3cc8f}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--alt:light-dark(#f3f3f3,#1d2128);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#555,#b4b8bf);--line:light-dark(#111,#4a505a);--hair:light-dark(#d9d9d9,#333943);--orange:#ff9900;--head:#23272e;--lab:#3a404a;--navy:#2a4b82;--steel:#839dc7;--gold:#e3cc8f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arimo,Arial,Helvetica,sans-serif;overflow-x:clip}
@@ -19,7 +19,7 @@ select,button{font:inherit;min-height:44px;border:1px solid var(--line);border-r
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--orange);color:#111;border-bottom:2px solid #111}
+header{background:var(--head);color:#fff;border-bottom:4px solid var(--orange)}
 header div{max-width:1240px;margin:auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
 h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;text-align:right}@media(max-width:700px){header p{text-align:left}}
 .pick{display:grid;grid-template-columns:300px repeat(3,minmax(0,1fr));gap:12px 20px;padding:16px 0}
@@ -43,11 +43,11 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 .side{border:2px solid var(--line)}
 #banner{font-size:27px;font-weight:700;text-align:center;padding:14px 8px;border-bottom:2px solid var(--line);line-height:1.1}
 #banner small{display:block;font-size:14px;font-weight:400;margin-top:4px}
-.kv th{background:var(--orange);color:#111;text-align:left;width:58%}.kv td{font-weight:700;color:#111}.kv .high{background:#b6d7a8}.kv .mid{background:#ffe599}.kv .low{background:#ea9999}
+.kv th{background:var(--lab);color:#fff;text-align:left;width:58%}.kv td{font-weight:700;color:#111}.kv .high{background:#b6d7a8}.kv .mid{background:#ffe599}.kv .low{background:#ea9999}
 .kv th,.kv td{border-color:var(--line)}.kv tr.big td{font-size:22px}
-#rec th{background:var(--orange);color:#111;border-color:var(--line);padding:5px}#rec td{padding:0;border-color:var(--line);color:#111}
-#rec th.l{background:#e06666}#rec th.w{background:#93c47d}
-#rec td.n{background:var(--orange);width:21%}#rec button{all:unset;display:block;box-sizing:border-box;width:100%;padding:5px;text-align:center;cursor:pointer;color:#111;min-height:30px}
+#rec th{background:var(--lab);color:#fff;border-color:var(--line);padding:5px}#rec td{padding:0;border-color:var(--line);color:#111}
+#rec th.l{background:#e06666;color:#111}#rec th.w{background:#93c47d;color:#111}
+#rec td.n{background:var(--lab);color:#fff;width:21%}#rec button{all:unset;display:block;box-sizing:border-box;width:100%;padding:5px;text-align:center;cursor:pointer;color:#111;min-height:30px}
 #rec button:focus-visible{outline:3px solid #2f7de1;outline-offset:-3px}#rec tr.on td{box-shadow:inset 0 3px #111,inset 0 -3px #111;font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;justify-content:space-between;margin-bottom:10px}
 .bar div{display:flex;gap:8px;flex-wrap:wrap}.bar label{font-size:14px;display:grid;gap:2px}
@@ -58,7 +58,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 #paths td.c{color:#111;font-weight:700}
 #paths table{border-collapse:separate;border-spacing:0}#paths th,#paths td{border-width:0 1px 1px 0}#paths td.dep{padding:0}.dep button{all:unset;box-sizing:border-box;width:100%;min-height:30px;padding:5px 4px;text-align:center;cursor:pointer;color:#111;text-decoration:underline;text-underline-offset:3px}.dep button::after{content:'\25BE';text-decoration:none;display:inline-block;margin-left:5px}.dep button[aria-expanded=true]::after{content:'\25B4'}.dep button:focus-visible{outline:3px solid #2f7de1;outline-offset:-3px}
 #paths tr.why,#paths tr.why:nth-child(even){background:var(--bg)}#paths tr.why>td{text-align:left;padding:14px;border:2px solid var(--orange)}
-.why p{margin:0 0 8px}.why h3{font-size:16px;margin:14px 0 6px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--orange);color:#111;font-weight:700}
+.why p{margin:0 0 8px}.why h3{font-size:16px;margin:14px 0 6px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--lab);color:#fff;font-weight:700}
 .why ol{margin:0 0 10px;padding-left:28px}.why li{padding:7px 0;border-top:1px solid var(--hair)}.why li span{display:block}.why li small{color:var(--soft);font-size:13px}
 .try{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}.try label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-items:center;font-size:14px}.try select{font-size:16px;padding:0 2px}#tryout{font-weight:700;padding:8px 10px;color:#111;margin:10px 0 0;background:#ffe599}
 #err{color:light-dark(#b00020,#ff9a9a);font-size:14px;font-weight:700;margin:-6px 0 14px}
@@ -97,8 +97,8 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 #board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #board>div{border:2px solid var(--line)}#board h3{margin:0;background:var(--navy);color:#fff;font-size:16px;padding:8px 10px}
 #board label,#board .done{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center;padding:6px 6px 6px 10px;border-top:1px solid var(--hair);font-size:15px;line-height:1.25}
-#board .done{min-height:57px}#board .done b{text-align:center}#board select{font-size:16px;padding:0 4px;width:100%}#board .set select{background:var(--orange);color:#111;font-weight:700}#board .mine{font-weight:700}
-#clear{background:var(--orange);color:#111;font-weight:700}
+#board .done{min-height:57px}#board .done b{text-align:center}#board select{font-size:16px;padding:0 4px;width:100%}#board .set select{background:var(--lab);color:#fff;font-weight:700}#board .mine{font-weight:700}
+#clear{background:var(--lab);color:#fff;font-weight:700}
 @media(max-width:860px){#board{grid-template-columns:minmax(0,1fr)}}
 #root th{background:var(--steel);color:#111;border-color:#111;font-size:14px}#root td.nm{text-align:left}#root td.c{color:#111;font-weight:700}
 @media(max-width:600px){#stand table,#root table{font-size:13px}#stand td,#stand th,#root td,#root th{padding:7px 4px}.opt{display:none}}
