@@ -29,8 +29,8 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 #gaps{background:light-dark(#fff2cc,#3a3115);border-bottom:2px solid var(--line);font-size:15px}#gaps summary{max-width:1240px;margin:auto;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}#gaps summary:focus-visible{outline-offset:-3px}#gaps div{max-width:1240px;margin:auto;padding:0 16px 14px}
 #gaps ul{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;font-size:14px}@media(max-width:860px){#gaps ul{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header><div><h1>Unofficial MLE S20 Playoff Odds</h1><p><span id="stamp">Results through Match 7, pulled December 25, 2026</span><br>Please DM sick on discord with any questions</p></div></header>
-<details id="gaps" hidden><summary>*** IMPORTANT NOTE, see dropdown ***</summary><div><p></p><ul></ul></div></details>
+<header><div><h1>Unofficial MLE S20 Playoff Odds</h1><p><span id="stamp">Results through Match 7, pulled December 25, 2026</span><br><span id="checked"></span>Please DM sick on discord with any questions</p></div></header>
+<details id="gaps" hidden><summary>*** IMPORTANT NOTE, SEE DROPDOWN ***</summary><div><p></p><ul></ul></div></details>
 <main>
 <div class="pick">
 <label>Team<select id="team"></select></label>
@@ -130,7 +130,8 @@ const teamsIn = l => Object.keys(DIV).filter(s => l === LG[0] ? s === 'North' ||
 const ALL = Object.values(OF).flatMap(x => x.split(' ')).sort(), has = (t, l) => teamsIn(l).includes(t);
 // every team has Academy, Champion and Master; only half have Foundation and the other half Premier
 const nearest = (t, l) => has(t, l) ? l : l === LG[0] ? LG[1] : LG[3], GREY = 'background-color:#d0d0d0;color:#6b6b6b';
-let oops = '';
+let oops = '', meta = null, live = false;
+const stamp = () => { if (meta) $('stamp').textContent = live ? meta.status : `${meta.status}, updated ${new Date(meta.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`; };
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const lgStyle = l => `background-color:${LCOL[l]};color:${con(LCOL[l], '#ffffff') > con(LCOL[l], '#111111') ? '#fff' : '#111'}`;
@@ -309,7 +310,9 @@ $('clear').onclick = () => { st.picks[gid()] = {}; save(); board(); compute(); }
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== slug() && fromHash()) { frec = ''; load(); } });
 if (!teamsIn(st.league).includes(st.team)) st.team = teamsIn(st.league)[0];
 fromHash(); load();
-get('data/meta.json').then(r => r.json()).then(m => { $('stamp').textContent = `${m.status}, updated ${new Date(m.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+// written by the update job on every check, so it only exists on the self-updating site
+get('data/checked.json').then(r => r.json()).then(({ at }) => { const t = new Date(at); if (isNaN(t)) return; $('checked').textContent = `Last checked for new scores: ${t.toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}`; $('checked').after(document.createElement('br')); live = true; stamp(); }).catch(() => {});
+get('data/meta.json').then(r => r.json()).then(m => { meta = m; stamp();
   const G = m.gaps || [], pc = p => p < .01 ? 'under 1%' : p > .99 ? 'over 99%' : Math.round(p * 100) + '%', el = $('gaps'); if (!G.length) return; el.hidden = false;
   el.querySelector('p').innerHTML = `${G.length} match${G.length > 1 ? 'es have' : ' has'} no score, or one that doesn't add up, on the MLE stats site. A missing score counts as zero games won for both teams, so their odds are often too low. Here is where they could land with the real score. Other teams in the same super division can shift too.`;
   el.querySelector('ul').innerHTML = G.map(x => { const e = document.createElement('li'); e.innerHTML = '<b></b><span></span>'; e.firstChild.textContent = `${x.bracket}, Match ${x.match}${x.listed ? ` (listed ${x.listed})` : ''}: `; e.lastChild.textContent = x.teams.map(([n, a, l, h]) => pc(l) === pc(h) ? pc(a) === pc(l) ? `${n} ${pc(a)} either way` : `${n} ${pc(a)} now, should be ${pc(l)}` : `${n} ${pc(a)} now, could be ${pc(l)} to ${pc(h)}`).join('; '); return e.outerHTML; }).join('');

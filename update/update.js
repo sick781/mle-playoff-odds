@@ -109,4 +109,5 @@ async function main() {
   for (const b of todo) fs.writeFileSync(b.file, b.text); // written only once every bracket has passed
   const mf = path.join(DATA, 'meta.json'), old = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {}, text = status(groups, list), gaps = gapList(list);
   if (todo.length || old.status !== text || JSON.stringify(old.gaps) !== JSON.stringify(gaps)) fs.writeFileSync(mf, JSON.stringify({ status: text, updated: todo.length || !old.updated ? new Date().toISOString() : old.updated, gaps }));
+  fs.writeFileSync(path.join(DATA, 'checked.json'), JSON.stringify({ at: new Date().toISOString() })); // time of this check, not saved to the repository
 }
