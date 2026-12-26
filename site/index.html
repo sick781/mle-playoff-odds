@@ -41,7 +41,8 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <main>
 <style>
 .views{display:flex;margin-top:16px;border:2px solid var(--line);width:300px}.views button{flex:1;border:0;font-weight:700;font-size:15px;padding:0 6px}.views button[aria-pressed=true]{background:var(--lab);color:#fff}
-#league-view .bar{margin-top:4px}#league-view .bar label{font-weight:700;gap:4px;text-align:center}#lsd{font-weight:700;min-width:140px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
+#league-view .bar{margin-top:8px}#lsdm[hidden]{display:none!important}#league-view #lsdm{display:block;font-size:14px;font-weight:700}#lsdm select{display:block;margin-top:4px;font-size:14px;font-weight:700;width:168px}#lt table{border-collapse:separate;border-spacing:0}#lt th,#lt td{border-width:0 1px 1px 0}
+#lt th.hf{cursor:pointer;width:200px}.hf #lsdt{text-decoration:underline;text-underline-offset:3px}.hf #lsdt::after{content:'\25BE';display:inline-block;margin-left:5px}.hf select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}#lt th.hf:hover{background:#9db3d6}#lt th.hf:focus-within{outline:3px solid #2f7de1;outline-offset:-3px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
 #lt td.nm{text-align:left}#lt td.nm button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:3px 0}#lt td.nm button:focus-visible{outline:3px solid #2f7de1}
 #lt td.c{color:#111;font-weight:700}#lt tbody tr:nth-child(even){background:var(--alt)}
 #lt td.rk{color:var(--soft)}#lt .rk{width:44px}.chg{white-space:nowrap}
@@ -90,8 +91,8 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 @media(max-width:600px){.dw{display:none}#model{font-size:14px;padding:0 4px}}
 </style>
 <p id="err" role="alert" hidden></p>
-<section id="league-view" hidden><div class="bar"><h2 id="ltitle"></h2><div><label>Super division<select id="lsd"></select></label></div></div>
-<div id="lt"><table><thead><tr><th class="rk">#</th><th>Team</th><th class="xs">Super division</th><th class="xs">Division</th><th>Record</th><th class="xs">Win division</th><th class="xs">Super division spot</th><th>% Clinched</th><th id="lsince"></th></tr></thead><tbody id="lbody"></tbody></table></div>
+<section id="league-view" hidden><div class="bar"><h2 id="ltitle"></h2><div id="lsdm" hidden>Super division</div></div>
+<div id="lt"><table><thead><tr><th class="rk">#</th><th>Team</th><th class="xs hf"><span id="lsdt">Super division: All</span><select id="lsd" aria-label="Show super division"></select></th><th class="xs">Division</th><th>Record</th><th class="xs">Win division</th><th class="xs">Super division spot</th><th>% Clinched</th><th id="lsince"></th></tr></thead><tbody id="lbody"></tbody></table></div>
 <p class="note" id="lnote" style="margin-top:8px"></p></section>
 <div id="team-view">
 <p id="warn" role="status" hidden></p>
@@ -246,7 +247,7 @@ async function leagueView(mine) {
   stop(); weighing(true); const L = st.league.split(' ')[0], sds = Object.keys(DIV).filter(s => teamsIn(st.league).includes(OF[DIV[s][0]].split(' ')[0]));
   try { await Promise.all([histP, ...sds.map(async s => { const id = `${L}-${st.mode}-${s}`; cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); })]); } catch { $('ltitle').textContent = "The league data didn't load. Reload the page to try again."; return; }
   if (mine !== job) return; if (lsd && !sds.includes(lsd)) lsd = '';
-  $('lsd').innerHTML = `<option value="">All ${sds.length}</option>` + ['North', 'South', 'East', 'West'].filter(s => sds.includes(s)).map(s => `<option>${s}</option>`).join(''); $('lsd').value = lsd;
+  $('lsd').innerHTML = `<option value="">All</option>` + ['North', 'South', 'East', 'West'].filter(s => sds.includes(s)).map(s => `<option>${s}</option>`).join(''); $('lsd').value = lsd; $('lsdt').textContent = `Super division: ${lsd || 'All'}`;
   let rows = [], nowN = 0; for (const s of sds) { const id = `${L}-${st.mode}-${s}`, b = cache[id], h = hist?.b[id.toLowerCase()]?.[st.model]; nowN = h ? hist.week : 0;
     b.teams.forEach((n, t) => { let w = 0, l = 0; for (const m of b.m) if (m[3] != null) { if (m[1] === t) { w += m[3]; l += m[4]; } if (m[2] === t) { w += m[4]; l += m[3]; } }
       const q = avg(b[st.model].q[t]), d = avg(b[st.model].d[t]); rows.push({ n, s, dv: b.div[t >> 2], w, l, q, d, ch: h ? q - h.prev[t] : null, gap: (b.gaps || []).some(x => b.m[x.i][1] === t || b.m[x.i][2] === t) }); }); }
@@ -363,6 +364,8 @@ $('mbtn').onclick = () => { const o = $('diff').hidden; $('diff').hidden = !o; $
 document.querySelectorAll('#diff [data-w]').forEach(e => { const w = e.dataset.w === 'c' ? BN : [1, 1, 1, 1, 1, 1], T = w.reduce((a, b) => a + b), M = 10 / 32; e.innerHTML = [5, 4, 3, 2, 1, 0].map(k => `<div class="br"><span>${k}-${5 - k}</span><i style="width:${100 * w[k] / T / M}%"></i><span>${(100 * w[k] / T).toFixed(1)}%</span></div>`).join(''); });
 $('vl').onclick = () => { st.view = 'league'; oops = ''; load(); };
 $('vt').onclick = () => { st.view = 'team'; const l = nearest(st.team, st.league); oops = l === st.league ? '' : `The ${st.team} don't have a ${st.league} team, so this shows ${l}.`; st.league = l; load(); };
+// small screens hide that column, so the filter moves above the table there
+const small = matchMedia('(max-width:700px)'), place = () => { const m = small.matches; $('lsdm').hidden = !m; (m ? $('lsdm') : document.querySelector('.hf')).append($('lsd')); }; small.addEventListener('change', place); place();
 $('lsd').onchange = e => { lsd = e.target.value; load(); };
 $('lbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.view = 'team'; st.team = b.dataset.t; oops = ''; frec = ''; load(); scrollTo({ top: 0 }); };
 $('frec').onchange = e => { frec = e.target.value === '' ? '' : +e.target.value; draw(); };
