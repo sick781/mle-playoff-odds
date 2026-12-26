@@ -225,7 +225,7 @@ function draw() {
   $('ptitle').textContent = `${st.team} Playoff Scenarios`;
   const inn = q.filter(v => v === 1).length, out = q.filter(v => v === 0).length;
   const sc = n => `${n} scenario${n === 1 ? '' : 's'}`, own = st.team + (st.team.endsWith('s') ? "'" : "'s"), dep = total - inn - out;
-  $('pnote').textContent = `Showing ${ps.length === total ? `all ${sc(total)}` : `${ps.length} of ${sc(total)}`}. Scores list the ${own} wins first. Out of all ${total}, the ${st.team} clinch in ${sc(inn)} no matter what happens in other matches, are eliminated in ${sc(out)} no matter what, and ${sc(dep)} ${dep === 1 ? 'depends' : 'depend'} on other matches${left ? '' : ' or a Best of Five'}.${dep ? ' Select Depends to see the results they need.' : ''}`;
+  $('pnote').textContent = `Showing ${ps.length === total ? `all ${sc(total)}` : `${ps.length} of ${sc(total)}`}. Scores list the ${own} wins first. ${sc(inn)} ${inn === 1 ? 'is a clinch' : 'are clinches'} no matter what happens in other matches, ${sc(out)} ${out === 1 ? 'is an elimination' : 'are eliminations'} no matter what, and ${sc(dep)} ${dep === 1 ? 'depends' : 'depend'} on other matches${left ? '' : ' or a Best of Five'}.${dep ? ' Select Depends to see the results they need.' : ''}`;
    $('counted').textContent = left ? `This super division has ${left} match${left > 1 ? 'es' : ''} left, and each can end six ways. That is ${(6 ** left).toLocaleString('en-US')} possible finishes, and every one is counted. None are sampled.` : 'Every match in this super division has a result, so nothing is left to count.';
   // standings
   const e = makeEngine(res.ms.map(m => m[3] == null ? [m[0], m[1], m[2], null, null, 0, 0] : m), []); $('stitle').textContent = `${g.sd} super division`;
