@@ -1,0 +1,4 @@
+[
+  { "league": "Champion League", "mode": "Doubles", "match": 7, "teams": ["Lightning", "Shadow"], "score": [5, 0] },
+  { "league": "Champion League", "mode": "Standard", "match": 7, "teams": ["Blizzard", "Wolves"], "score": [2, 3] }
+]

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Unofficial MLE S20 playoff odds</title>
+<meta name="claude:search" content="Unofficial Minor League Esports Season 20 playoff odds calculator. Pick a league, mode and team to see its chance of clinching for every possible finish over the last three matches, from 0-15 to 15-0. Enter match results to see the odds change. Orange, navy and green spreadsheet-style tables. Also a playoff simulator or clinch scenarios tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--alt:light-dark(#f3f3f3,#1d2128);--ink:light-dark(#111,#f1f1f1);--soft:light-dark(#555,#b4b8bf);--line:light-dark(#111,#4a505a);--hair:light-dark(#d9d9d9,#333943);--orange:#ff9900;--navy:#2a4b82;--steel:#839dc7;--gold:#e3cc8f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arimo,Arial,Helvetica,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:0 16px 56px}
+h1,h2,p{margin:0}h2{font-size:21px;line-height:1.2}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:center;border:1px solid var(--hair)}
+select,button{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);padding:0 10px;cursor:pointer}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.note{color:var(--soft);font-size:14px;max-width:75ch}
+.scroll{overflow:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--orange);color:#111;border-bottom:2px solid #111}
+header div{max-width:1240px;margin:auto;padding:18px 16px;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;text-align:right}@media(max-width:700px){header p{text-align:left}}
+.pick{display:grid;grid-template-columns:300px repeat(3,minmax(0,1fr));gap:12px 20px;padding:16px 0}
+.pick label{font-size:14px;font-weight:700;display:grid;gap:4px}.pick select{width:100%;font-weight:700}
+#league{background:var(--gold);color:#111}
+@media(max-width:860px){.pick{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+#gaps{background:light-dark(#fff2cc,#3a3115);border-bottom:2px solid var(--line);font-size:15px}#gaps summary{max-width:1240px;margin:auto;padding:11px 16px;font-weight:700;cursor:pointer;min-height:44px}#gaps summary:focus-visible{outline-offset:-3px}#gaps div{max-width:1240px;margin:auto;padding:0 16px 14px}
+#gaps ul{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;font-size:14px}@media(max-width:860px){#gaps ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><div><h1>Unofficial MLE S20 playoff odds</h1><p><span id="stamp">Results through Match 7, pulled December 25, 2026</span><br>Please DM sick on discord with any questions</p></div></header>
+<details id="gaps" hidden><summary>*** IMPORTANT NOTE, see dropdown ***</summary><div><p></p><ul></ul></div></details>
+<main>
+<div class="pick">
+<label>League<select id="league"></select></label>
+<label>Mode<select id="mode"><option>Doubles</option><option>Standard</option></select></label>
+<label>Team<select id="team"></select></label>
+<label>How to weigh outcomes<select id="model"><option value="u">Every scoreline equal</option><option value="c">Every game 50/50</option></select></label>
+</div>
+<style>
+.top{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 20px;align-items:stretch}.top>.bar{grid-column:2}.top>.side{grid-column:1;grid-row:2}.top>.box{grid-column:2;grid-row:2;position:relative}.top>.note{grid-column:2}
+.side{border:2px solid var(--line)}
+#banner{font-size:27px;font-weight:700;text-align:center;padding:14px 8px;border-bottom:2px solid var(--line);line-height:1.1}
+#banner small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+.kv th{background:var(--orange);color:#111;text-align:left;width:58%}.kv td{font-weight:700;color:#111}.kv .high{background:#b6d7a8}.kv .mid{background:#ffe599}.kv .low{background:#ea9999}
+.kv th,.kv td{border-color:var(--line)}.kv tr.big td{font-size:22px}
+#rec th{background:var(--orange);color:#111;border-color:var(--line);padding:5px}#rec td{padding:0;border-color:var(--line);color:#111}
+#rec th.l{background:#e06666}#rec th.w{background:#93c47d}
+#rec td.n{background:var(--orange);width:21%}#rec button{all:unset;display:block;box-sizing:border-box;width:100%;padding:5px;text-align:center;cursor:pointer;color:#111;min-height:30px}
+#rec button:focus-visible{outline:3px solid #2f7de1;outline-offset:-3px}#rec tr.on td{box-shadow:inset 0 3px #111,inset 0 -3px #111;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.bar div{display:flex;gap:8px;flex-wrap:wrap}.bar label{font-size:14px;display:grid;gap:2px}
+#paths{position:absolute;inset:0;border:2px solid var(--line)}
+#paths thead th{position:sticky;top:0;background:var(--steel);color:#111;border-color:#111;z-index:1;font-size:14px;line-height:1.25;height:58px}
+#paths thead th:first-child{background:var(--navy);color:#fff}
+#paths tbody tr:nth-child(even){background:var(--alt)}#paths td{padding:5px 6px}
+#paths td.c{color:#111;font-weight:700}
+#paths table{border-collapse:separate;border-spacing:0}#paths th,#paths td{border-width:0 1px 1px 0}#paths td.dep{padding:0}.dep button{all:unset;box-sizing:border-box;width:100%;min-height:30px;padding:5px 4px;text-align:center;cursor:pointer;color:#111;text-decoration:underline;text-underline-offset:3px}.dep button::after{content:'\25BE';text-decoration:none;display:inline-block;margin-left:5px}.dep button[aria-expanded=true]::after{content:'\25B4'}.dep button:focus-visible{outline:3px solid #2f7de1;outline-offset:-3px}
+#paths tr.why,#paths tr.why:nth-child(even){background:var(--bg)}#paths tr.why>td{text-align:left;padding:14px;border:2px solid var(--orange)}
+.why p{margin:0 0 8px}.why h3{font-size:16px;margin:14px 0 6px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--orange);color:#111;font-weight:700}
+.why ol{margin:0 0 10px;padding-left:28px}.why li{padding:7px 0;border-top:1px solid var(--hair)}.why li span{display:block}.why li small{color:var(--soft);font-size:13px}
+.try{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}.try label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-items:center;font-size:14px}.try select{font-size:16px;padding:0 2px}#tryout{font-weight:700;padding:8px 10px;color:#111;margin:10px 0 0;background:#ffe599}
+#warn{border:2px solid var(--line);background:light-dark(#fff2cc,#3a3115);padding:10px 12px;margin:0 0 16px;font-size:15px}
+#busy{display:none;border:2px solid var(--line);padding:10px 12px;margin-bottom:14px;background:var(--gold);color:#111}#busy.on{display:block}
+#busy i{display:block;height:8px;background:#fff;margin-top:6px}#busy b{display:block;height:8px;background:var(--navy);width:0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.top>*{grid-column:1!important;grid-row:auto!important}.top>.side{order:-1;margin-bottom:20px}#paths{position:static;max-height:70vh}#paths td,#paths thead th{padding:5px 3px;font-size:13px}.fin{display:none}}
+@media(max-width:600px){.dw{display:none}#model{font-size:14px;padding:0 4px}}
+</style>
+<p id="warn" role="status" hidden></p>
+<div id="busy" role="status"><span id="busyt"></span><i><b id="busyb"></b></i></div>
+<div class="top">
+<div class="bar"><div><h2 id="ptitle"></h2></div><div>
+<label>Last 15 games<select id="frec"></select></label>
+<label>Order<select id="sort"><option value="p">Match order</option><option value="b">Best odds first</option><option value="w">Worst odds first</option></select></label></div></div>
+<section class="side" aria-label="Team odds">
+<div id="banner"></div>
+<table class="kv"><tbody>
+<tr class="big"><th scope="row">% Clinched</th><td id="pin"></td></tr>
+<tr><th scope="row">% Eliminated</th><td id="pout"></td></tr>
+<tr><th scope="row">Win division</th><td id="pdiv"></td></tr>
+<tr><th scope="row">Super division spot</th><td id="pwc"></td></tr>
+</tbody></table>
+<table id="rec"><thead><tr><th class="w">W</th><th class="l">L</th><th>% Clinched</th></tr></thead><tbody></tbody></table>
+</section>
+<div class="box"><div class="scroll" id="paths" tabindex="0"><table><thead><tr id="phead"></tr></thead><tbody id="pbody"></tbody></table></div></div>
+<p class="note" id="pnote" style="margin-top:8px"></p>
+</div>
+<style>
+.sec{margin-top:40px}.sec>.note{margin:4px 0 12px}
+#stand th{background:var(--steel);color:#111;border-color:#111;font-size:14px}#stand td{border-color:var(--hair)}
+#stand td.nm{text-align:left;font-weight:700}#stand tr.dv td{background:var(--navy);color:#fff;text-align:left;font-weight:700}
+#stand button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px 0}#stand button:focus-visible{outline:3px solid #2f7de1}
+#stand tr.me td.nm{box-shadow:inset 6px 0 var(--orange);padding-left:14px}#stand td.c{color:#111;font-weight:700}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#board>div{border:2px solid var(--line)}#board h3{margin:0;background:var(--navy);color:#fff;font-size:16px;padding:8px 10px}
+#board label,#board .done{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center;padding:6px 6px 6px 10px;border-top:1px solid var(--hair);font-size:15px;line-height:1.25}
+#board .done{min-height:57px}#board .done b{text-align:center}#board select{font-size:16px;padding:0 4px;width:100%}#board .set select{background:var(--orange);color:#111;font-weight:700}#board .mine{font-weight:700}
+#clear{background:var(--orange);color:#111;font-weight:700}
+@media(max-width:860px){#board{grid-template-columns:minmax(0,1fr)}}
+#root th{background:var(--steel);color:#111;border-color:#111;font-size:14px}#root td.nm{text-align:left}#root td.c{color:#111;font-weight:700}
+@media(max-width:600px){#stand table,#root table{font-size:13px}#stand td,#stand th,#root td,#root th{padding:7px 4px}.opt{display:none}}
+</style>
+<section class="sec"><div class="bar"><h2>Enter results</h2><button id="clear" type="button">Clear results</button></div>
+<p class="note">Set any match and every table on this page recounts. Scores read left team first. Your entries are saved in this browser.</p><div id="board"></div></section>
+<section class="sec" id="stand"><h2 id="stitle"></h2><p class="note" id="snote"></p><div class="scroll"><table><thead><tr><th>Team</th><th>Record</th><th class="opt">Goal diff</th><th>Win division</th><th>Super division spot</th><th>% Clinched</th></tr></thead><tbody id="sbody"></tbody></table></div></section>
+<section class="sec" id="root"><h2 id="rtitle"></h2><p class="note">Other teams' matches, biggest effect first. The last two columns show your odds if that match is a 5-0 sweep either way.</p><div class="scroll"><table><thead><tr><th>Match</th><th>Root for</th><th>Against</th><th>Odds if they sweep</th><th>Odds if they get swept</th></tr></thead><tbody id="rbody"></tbody></table></div></section>
+<style>.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.how p{max-width:65ch;margin:0 0 10px}@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="sec"><h2 style="margin-bottom:10px">How the odds are counted</h2><div class="how">
+<div><p><b>Who gets in.</b> First place in each division, then the next two best teams by record in the super division. That is four of eight teams.</p>
+<p><b>What is counted.</b> <span id="counted"></span></p>
+<p><b>Weighing.</b> "Every scoreline equal" treats 5-0 and 3-2 as equally likely, like the Season 19 sheet. "Every game 50/50" makes close scores more common. Neither one rates how good the teams are.</p></div>
+<div><p><b>Ranking.</b> Follows MLE rulebook sections 1.7 to 1.9. Teams rank by total games won. Ties go to series won percentage, then head-to-head, overall games won percentage and, inside a division, division games won percentage.</p>
+<p><b>Best of Five.</b> If a tie is still not settled, the rulebook has the teams play a Best of Five for the spot. Each tied team gets an equal chance here. If a tie only decides a division title and both teams are in anyway, the rulebook uses goal difference instead, which can't be known yet, so that is an even chance too.</p>
+<p id="flags"></p></div></div></section>
+</main>
+<script src="engine.js"></script>
+<script src="routes.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), LG = ['Foundation League', 'Academy League', 'Champion League', 'Master League', 'Premier League'];
+const COL = {Aviators:'#006847,#b7b7b7',Bears:'#62b6fe,#030029',Blizzard:'#385470,#a3bad2',Bulls:'#c30000,#111111',Comets:'#2db4e3,#f6518d',Demolition:'#148c32,#fdc622',Dodgers:'#041e42,#e7e9ea',Ducks:'#00788c,#ffd100',Eclipse:'#261447,#ff6c11',Elite:'#572a84,#ea9300',Express:'#00254c,#eeb311',Flames:'#c92a06,#f6c432',Foxes:'#ea6409,#ffffff',Hawks:'#c30000,#0199b5',Hive:'#ffa000,#111111',Hurricanes:'#005030,#f47321',Jets:'#0a2b58,#c7102e',Knights:'#b20000,#8e8e8e',Lightning:'#002868,#ffffff',Outlaws:'#981821,#231c09',Pandas:'#006100,#111111',Pirates:'#333739,#ffffff',Puffins:'#ec2c0d,#9bf9ff',Rhinos:'#7d7d7d,#d9d9d9',Sabres:'#f36a22,#111111',Shadow:'#333739,#d3bc8d',Sharks:'#329393,#f36a24',Spartans:'#7b1515,#ffb612',Spectre:'#58427c,#4dcf74',Tyrants:'#98012e,#c4a87d',Wizards:'#0066b2,#fdb927',Wolves:'#8ebae3,#221c35'};
+const DIV = {North:['Arctic','Mystic'],South:['Sky','Storm'],West:['Tropic','Volcanic'],East:['Forge','Sun']};
+const OF = {Arctic:'Foxes Puffins Sabres Tyrants',Mystic:'Comets Eclipse Spectre Wizards',Sky:'Aviators Hive Hurricanes Jets',Storm:'Blizzard Lightning Shadow Wolves',Tropic:'Ducks Hawks Pirates Sharks',Volcanic:'Demolition Dodgers Elite Flames',Forge:'Express Knights Outlaws Spartans',Sun:'Bears Bulls Pandas Rhinos'};
+const sdOf = n => Object.keys(DIV).find(s => DIV[s].some(d => OF[d].split(' ').includes(n)));
+const teamsIn = l => Object.keys(DIV).filter(s => l === LG[0] ? s === 'North' || s === 'West' : l === LG[4] ? s === 'South' || s === 'East' : true).flatMap(s => DIV[s].flatMap(d => OF[d].split(' '))).sort();
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const fmt = p => p == null ? '–' : p === 1 ? '100.00%' : p === 0 ? '0.00%' : p > .99995 ? '>99.99%' : p < .00005 ? '<0.01%' : (p * 100).toFixed(2) + '%';
+const R = [234, 153, 153], Y = [255, 229, 153], G = [182, 215, 168];
+const tint = p => { if (p == null) return ''; const [a, b, t] = p < .5 ? [R, Y, p * 2] : [Y, G, p * 2 - 1]; return `background:rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; };
+const cell = p => `<td class="c" style="${tint(p)}">${fmt(p)}</td>`;
+let st = { league: LG[4], mode: 'Doubles', team: 'Pandas', model: 'u', picks: {} };
+try { Object.assign(st, JSON.parse(localStorage.getItem('mle20') || '{}')); } catch {}
+const save = () => { try { localStorage.setItem('mle20', JSON.stringify(st)); } catch {} };
+const slug = () => [st.league.split(' ')[0], st.mode, st.team].join('-').toLowerCase();
+function fromHash() {
+  const [l, m, t] = location.hash.slice(1).split('-'), L = LG.find(x => x.split(' ')[0].toLowerCase() === l), T = L && teamsIn(L).find(x => x.toLowerCase() === t);
+  if (!T) return false; st.league = L; st.mode = m === 'standard' ? 'Standard' : 'Doubles'; st.team = T; return true;
+}
+let g = null, res = null, frec = '', job = 0, workers = [], eng = null, rw = null, why = null;
+const cache = {}, key = m => `${m[0]}-${g.teams[m[1]]}-${g.teams[m[2]]}`;
+const gid = () => `${st.league.split(' ')[0]}-${st.mode}-${sdOf(st.team)}`;
+const picks = () => st.picks[gid()] ||= {};
+async function get(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r; }
+async function load() {
+  const mine = ++job; save(); try { history.replaceState(null, '', '#' + slug()); } catch {}
+  $('league').value = st.league; $('mode').value = st.mode; $('model').value = st.model;
+  $('team').innerHTML = teamsIn(st.league).map(t => `<option>${t}</option>`).join(''); $('team').value = st.team;
+  const id = gid();
+  try { cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); } catch { stop(); $('busyt').textContent = "The data for this bracket didn't load. Reload the page to try again."; $('busy').classList.add('on'); return; }
+  if (mine !== job) return; g = cache[id]; board(); compute();
+}
+// matches with the entered results filled in, plus which ones are still open
+function current() { const P = picks(), ms = g.m.map(m => { const v = P[key(m)]; return v == null || m[3] != null ? m : [m[0], m[1], m[2], v, 5 - v, 0, 0]; }); return { ms, open: ms.map((_, i) => i).filter(i => ms[i][0] >= 8 && ms[i][3] == null) }; }
+function stop() { workers.forEach(w => w.terminate()); workers = []; $('busy').classList.remove('on'); }
+async function engine() {
+  const run = `onmessage=({data:q})=>{if(q.t!==undefined){const P=prepare(q.ms,q.open,false),v=outcomes(P,q.t);postMessage({v:v.slice()});postMessage({in:routes(v,P.NM,1)});postMessage({out:routes(v,P.NM,0)});return}
+const[m,o,f,i,n]=q,P=prepare(m,o,f),c=x=>Math.floor(P.NC*x/n);postMessage({r:tally(P,c(i),c(i+1),d=>postMessage({d}))})}`;
+  return eng ||= URL.createObjectURL(new Blob([await (await get('engine.js')).text(), '\n', await (await get('routes.js')).text(), '\n', run], { type: 'text/javascript' }));
+}
+async function compute() {
+  const mine = ++job; stop(); const { ms, open } = current();
+  if (!ms.some((m, i) => m !== g.m[i])) { const s = g[st.model]; res = { q: s.q, d: s.d, m: s.m, ms, open }; return draw(); }
+  const fair = st.model === 'c', P = prepare(ms, open, fair, true), W = P.NC < 1000 && open.length < 7 ? 0 : Math.min(8, navigator.hardwareConcurrency || 4, P.NC);
+  const done = r => { if (mine !== job) return; stop(); res = Object.assign(finish(P, r), { ms, open }); const snap = p => p == null ? p : p > 1 - 1e-12 ? 1 : p; res.q = res.q.map(a => a.map(snap)); res.d = res.d.map(a => a.map(snap)); draw(); };
+  const direct = () => { const F = prepare(ms, open, fair); done(tally(F, 0, F.NC)); };
+  if (!W) return direct();
+  $('busyt').textContent = `Counting ${(6 ** open.length).toLocaleString('en-US')} possible finishes`; $('busyb').style.width = '0'; $('busy').classList.add('on');
+  try {
+    await engine();
+    if (mine !== job) return; let left = W, sum = null, at = 0;
+    for (let i = 0; i < W; i++) {
+      const w = new Worker(eng); workers.push(w); w.onerror = () => { if (mine === job) { stop(); direct(); } };
+      w.onmessage = ({ data }) => { if (mine !== job) return; if (data.d) { at += data.d; $('busyb').style.width = 100 * at / P.NC + '%'; return; }
+        if (!sum) sum = data.r; else for (const k in sum) data.r[k].forEach((v, j) => sum[k][j] += v); if (!--left) done(sum); };
+      w.postMessage([ms, open, fair, i, W]);
+    }
+  } catch { if (mine === job) { stop(); direct(); } }
+}
+const BN = [1, 5, 10, 10, 5, 1], digs = p => [Math.floor(p / 36), Math.floor(p / 6) % 6, p % 6];
+const weight = p => st.model === 'c' ? digs(p).reduce((a, k) => a * BN[k], 1) : 1;
+// average over the paths that are still possible
+function avg(row, ok = () => true) { let a = 0, b = 0, one = true, zero = true; row.forEach((v, p) => { if (v == null || !ok(p)) return; const w = weight(p); a += v * w; b += w; one &&= v === 1; zero &&= v === 0; }); return b ? one ? 1 : zero ? 0 : Math.min(a / b, 1 - 1e-13) : null; }
+const wins = p => digs(p).reduce((a, b) => a + b);
+function recs() { const w = Array(8).fill(0), l = Array(8).fill(0), d = Array(8).fill(0); for (const m of res.ms) if (m[3] != null) { w[m[1]] += m[3]; l[m[1]] += m[4]; w[m[2]] += m[4]; l[m[2]] += m[3]; d[m[1]] += m[5] - m[6]; d[m[2]] += m[6] - m[5]; } return { w, l, d }; }
+function warn() {
+  const el = $('warn'), t = g.teams.indexOf(st.team), pc = p => p < .01 ? 'under 1%' : p > .99 ? 'over 99%' : Math.round(p * 100) + '%', P = picks();
+  // only results that are still missing, and not filled in by the visitor under Enter results
+  const L = (g.gaps || []).filter(x => g.m[x.i][3] != null || P[key(g.m[x.i])] == null), own = L.filter(x => g.m[x.i][1] === t || g.m[x.i][2] === t);
+  el.hidden = !L.length; if (!L.length) return;
+  const name = x => { const m = g.m[x.i]; return `Match ${m[0]} ${g.teams[m[1]]} vs. ${g.teams[m[2]]}`; }, bad = x => g.m[x.i][3] == null ? 'has no score on the MLE stats site' : `is listed as ${g.m[x.i][3]}-${g.m[x.i][4]} on the MLE stats site, which doesn't add up`;
+  el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = `The ${st.team}${st.team.endsWith('s') ? "'" : "'s"} odds ${own.length ? 'will' : 'could'} change. `;
+  el.lastChild.textContent = own.length ? own.map(x => { const s = g.m[x.i][1] === t ? 0 : 1, l = pc(x.lo[s]), h = pc(x.hi[s]); return `${name(x)} ${bad(x)}.${Object.keys(P).length ? '' : ` With the real score they would be ${l === h ? `at ${l}` : `somewhere from ${l} to ${h}`}.`}`; }).join(' ') : `${L.map(x => `${name(x)} ${bad(x)}`).join(', and ')}, and those teams are in the same super division.`;
+}
+function draw() {
+  warn();
+  if (rw) rw.terminate(); rw = why = null;
+  const left = res.open.length;
+  const t = g.teams.indexOf(st.team), q = res.q[t], d = res.d[t], r = recs(), base = [0, 0];
+  g.m.forEach(m => { const v = res.ms[g.m.indexOf(m)]; if (m[0] < 8 && v[3] != null) { if (m[1] === t) { base[0] += v[3]; base[1] += v[4]; } if (m[2] === t) { base[0] += v[4]; base[1] += v[3]; } } });
+  const [bg, fg] = COL[st.team].split(','), ink = con(bg, fg) >= 3 ? fg : con(bg, '#ffffff') >= con(bg, '#111111') ? '#ffffff' : '#111111';
+  $('banner').style.cssText = `background:${bg};color:${ink}`; $('banner').innerHTML = `${st.team}<small style="color:${con(bg, '#ffffff') >= 3.5 ? '#fff' : '#111'}">${r.w[t]}-${r.l[t]}, ${g.div[t >> 2]} division, ${g.sd}</small>`;
+  const a = avg(q), dv = avg(d), mid = p => p >= 1 / 3 && p <= 2 / 3, put = (i, p) => { $(i).textContent = fmt(p); $(i).className = mid(p) ? 'mid' : p > .5 && i !== 'pout' ? 'high' : 'low'; }; // one third to two thirds is yellow; % Eliminated is never green
+  put('pin', a); put('pout', a === 1 ? 0 : a === 0 ? 1 : 1 - a); put('pdiv', dv); put('pwc', Math.max(0, a - dv) < 1e-12 ? 0 : a - dv);
+  const rows = Array.from({ length: 16 }, (_, w) => [w, avg(q, p => wins(p) === w)]);
+  if (frec !== '' && rows[frec][1] == null) frec = '';
+  $('rec').tBodies[0].innerHTML = rows.map(([w, p]) => `<tr class="${frec === w ? 'on' : ''}"><td class="n">${w}</td><td class="n">${15 - w}</td><td style="${p == null ? 'color:var(--soft)' : tint(p)}">${p == null ? '–' : `<button type="button" data-w="${w}" aria-label="Show ${w}-${15 - w} finishes">${fmt(p)}</button>`}</td></tr>`).join('');
+  $('frec').innerHTML = '<option value="">All records</option>' + rows.filter(x => x[1] != null).map(([w]) => `<option value="${w}">${w}-${15 - w}</option>`).join(''); $('frec').value = frec;
+  const opp = [8, 9, 10].map(w => { const m = g.m.find(m => m[0] === w && (m[1] === t || m[2] === t)); return g.teams[m[1] === t ? m[2] : m[1]]; });
+  $('phead').innerHTML = `<th scope="col">Result</th>${opp.map((o, i) => `<th scope="col">Match ${8 + i}<br>vs. ${o}</th>`).join('')}<th scope="col">Last 15</th><th scope="col" class="fin">Final record</th><th scope="col" class="dw">Win division</th><th scope="col">% Clinched</th>`;
+  let ps = q.map((v, p) => p).filter(p => q[p] != null && (frec === '' || wins(p) === frec)); const total = q.filter(v => v != null).length;
+  if ($('sort').value !== 'p') { const s = $('sort').value === 'b' ? -1 : 1; ps.sort((x, y) => s * (q[x] - q[y]) || x - y); }
+  $('pbody').innerHTML = ps.map(p => { const k = digs(p), w = wins(p), v = q[p]; return `<tr><td class="c${v > 0 && v < 1 ? ' dep' : ''}" style="${tint(v)}">${v === 1 ? 'Clinched' : v === 0 ? 'Eliminated' : `<button type="button" data-p="${p}" aria-expanded="false">Depends</button>`}</td>${k.map(x => `<td>${x}-${5 - x}</td>`).join('')}<td>${w}-${15 - w}</td><td class="fin">${base[0] + w}-${base[1] + 15 - w}</td><td class="dw">${fmt(d[p])}</td>${cell(v)}</tr>`; }).join('');
+  $('ptitle').textContent = `Every way the ${st.team} can finish`;
+  const inn = q.filter(v => v === 1).length, out = q.filter(v => v === 0).length;
+  $('pnote').textContent = `Showing ${ps.length} of ${total}. Scores are ${st.team} wins first. ${inn} clinch${inn === 1 ? 'es' : ''} no matter what else happens, ${out} ${out === 1 ? 'is' : 'are'} eliminated no matter what, and ${total - inn - out} depend on other matches${left ? '' : ' or a Best of Five'}.${total > inn + out ? ' Select Depends to see the results they need.' : ''}`;
+   $('counted').textContent = left ? `This super division has ${left} match${left > 1 ? 'es' : ''} left, and each can end six ways. That is ${(6 ** left).toLocaleString('en-US')} possible finishes, and every one is counted. None are sampled.` : 'Every match in this super division has a result, so nothing is left to count.';
+  // standings
+  const e = makeEngine(res.ms.map(m => m[3] == null ? [m[0], m[1], m[2], null, null, 0, 0] : m), []); $('stitle').textContent = `${g.sd} super division`;
+  $('snote').textContent = `${st.league}, ${st.mode}. ${res.open.length ? 'Sorted by current standing. Four of these eight teams make it.' : res.q.some(a => a.some(v => v > 0 && v < 1)) ? 'Every match is entered. The teams between 0% and 100% are tied and need a Best of Five.' : 'Every match is entered, so this is the final field.'}`;
+  $('sbody').innerHTML = [0, 1].map(x => `<tr class="dv"><td colspan="6">${g.div[x]}</td></tr>` + e.order(x).map(i => { const A = avg(res.q[i]); return `<tr class="${i === t ? 'me' : ''}"><td class="nm"><button type="button" data-t="${g.teams[i]}">${g.teams[i]}</button></td><td>${r.w[i]}-${r.l[i]}</td><td class="opt">${r.d[i] > 0 ? '+' : ''}${r.d[i]}</td><td>${fmt(avg(res.d[i]))}</td><td>${fmt(A - avg(res.d[i]) < 1e-12 ? 0 : A - avg(res.d[i]))}</td>${cell(A)}</tr>`; }).join('')).join('');
+  // rooting guide
+  $('rtitle').textContent = `Who the ${st.team} should root for`;
+  const rt = res.open.map((i, j) => [res.ms[i], res.m[t][j]]).filter(([m]) => m[1] !== t && m[2] !== t).map(([m, v]) => { const h = v[5] >= v[0]; return { w: m[0], f: g.teams[h ? m[1] : m[2]], a: g.teams[h ? m[2] : m[1]], hi: h ? v[5] : v[0], lo: h ? v[0] : v[5] }; }).sort((x, y) => y.hi - y.lo - x.hi + x.lo);
+  const c01 = p => p > 1 - 1e-12 ? 1 : p;
+  $('rbody').innerHTML = rt.length ? rt.map(x => x.hi - x.lo < 5e-5 ? `<tr><td>${x.w}</td><td class="nm" colspan="2">${x.f} vs. ${x.a}: almost no effect</td>${cell(c01(x.hi))}${cell(c01(x.lo))}</tr>` : `<tr><td>${x.w}</td><td class="nm"><b>${x.f}</b></td><td class="nm">${x.a}</td>${cell(c01(x.hi))}${cell(c01(x.lo))}</tr>`).join('') : '<tr><td colspan="5">No other matches left to play.</td></tr>';
+  const odd = g.m.filter(m => m[3] != null && m[3] + m[4] !== 5).map(m => `Match ${m[0]} ${g.teams[m[1]]} vs. ${g.teams[m[2]]} is listed as ${m[3]}-${m[4]}`), miss = g.m.filter(m => m[0] < 8 && m[3] == null).map(m => `Match ${m[0]} ${g.teams[m[1]]} vs. ${g.teams[m[2]]}`);
+  const fx = g.fixed ? `<b>Corrected in this bracket.</b> ${g.fixed.join('; ')}. Goal difference here uses only the goals on that site. ` : '';
+  $('flags').innerHTML = fx + ((odd.length || miss.length) ? `<b>Check in this bracket.</b> ${odd.length ? odd.join('; ') + ', and is counted that way. ' : ''}${miss.length ? miss.join('; ') + ' has no result on the MLE stats site, so it counts for neither team. Standings go by total games won, so those teams are behind until it is entered. You can enter it above.' : ''}` : '');
+}
+// ---- drop-down: what has to happen for one set of the team's own results ----
+const say = (m, l, h) => {
+  const A = g.teams[m[1]], B = g.teams[m[2]], sc = (a, b) => a === b ? `${a}-${5 - a}` : `${a}-${5 - a} or ${b}-${5 - b}`, half = (X, Y, a, b) => // X wins a to b games, always a series win
+    a === 3 && b === 5 ? `${X} beat ${Y}` : a === 5 ? `${X} sweep ${Y} 5-0` : `${X} beat ${Y} ${sc(a, b)}`;
+  const t = l >= 3 ? half(A, B, l, h) : h <= 2 ? half(B, A, 5 - h, 5 - l) : h === 5 ? `${A} win at least ${l} game${l > 1 ? 's' : ''} against ${B}` : l === 0 ? `${B} win at least ${5 - h} game${h < 4 ? 's' : ''} against ${A}` : `${A} win ${h - l === 1 ? `${l} or ${h}` : `${l} to ${h}`} games against ${B}`;
+  return `Match ${m[0]}: ${t}`;
+};
+async function openWhy(btn) {
+  const p = +btn.dataset.p, same = why && why.p === p; if (rw) rw.terminate(); rw = null; document.querySelector('tr.why')?.remove(); document.querySelectorAll('.dep button').forEach(b => b.setAttribute('aria-expanded', 'false')); why = null;
+  if (same) return; btn.setAttribute('aria-expanded', 'true');
+  const t = g.teams.indexOf(st.team), k = digs(p), ms = res.ms.map(m => m[0] >= 8 && m[3] == null && (m[1] === t || m[2] === t) ? [m[0], m[1], m[2], m[1] === t ? k[m[0] - 8] : 5 - k[m[0] - 8], m[1] === t ? 5 - k[m[0] - 8] : k[m[0] - 8], 0, 0] : m);
+  const me = why = { p, t, ms, k, open: ms.map((_, i) => i).filter(i => ms[i][0] >= 8 && ms[i][3] == null), side: 'in', shown: 5, pick: {} };
+  const tr = document.createElement('tr'); tr.className = 'why'; tr.innerHTML = `<td colspan="8"><p><b>If the ${st.team} go ${k.map(x => `${x}-${5 - x}`).join(', ')}</b></p><div id="wsum"><p role="status">Checking every combination of the other matches. This can take a few seconds.</p></div><div id="wlist"></div><div id="wtry"></div></td>`; btn.closest('tr').after(tr);
+  if (!me.open.length) { $('wsum').innerHTML = '<p>Every other match has a result. This finish is a tie that the rules settle with a Best of Five.</p>'; return; }
+  const take = d => { if (why !== me) return; Object.assign(me, d); d.v ? (drawSum(), drawTry()) : drawList(); }, direct = () => { const P = prepare(ms, me.open, false), v = outcomes(P, t); take({ v }); take({ in: routes(v, P.NM, 1) }); take({ out: routes(v, P.NM, 0) }); };
+  try { const u = await engine(); if (why !== me) return; rw = new Worker(u); rw.onmessage = e => take(e.data); rw.onerror = () => { if (why === me && !me.v) direct(); }; rw.postMessage({ ms, open: me.open, t }); } catch { if (why === me) direct(); }
+}
+function tallyWhy(pick) { const c = [0, 0, 0], n = why.open.length, go = (j, ix) => { if (j < 0) { c[why.v[ix]]++; return; } const s = 6 ** j; if (pick[j] != null) return go(j - 1, ix + pick[j] * s); for (let k = 0; k < 6; k++) go(j - 1, ix + k * s); }; go(n - 1, 0); return c; }
+const num = x => x.toLocaleString('en-US');
+function drawSum() {
+  const c = why.c = tallyWhy({}), n = why.v.length;
+  $('wsum').innerHTML = `<p>${num(c[1])} of the ${num(n)} combinations of the other ${why.open.length} matches put them in. ${num(c[0])} knock them out.${c[2] ? ` ${num(c[2])} end in a tie settled by a Best of Five.` : ''}</p>`;
+}
+function drawList() {
+  const w = why[why.side], inn = why.side === 'in', el = $('wlist');
+  let h = `<div class="tabs"><button type="button" data-side="in" aria-pressed="${inn}">Results that clinch</button><button type="button" data-side="out" aria-pressed="${!inn}">Results that knock them out</button></div>`;
+  if (!w) h += '<p role="status">Still checking.</p>';
+  else if (!w.total) h += `<p>${inn ? 'No combination puts them in without a Best of Five.' : 'No combination knocks them out without a Best of Five.'}</p>`;
+  else {
+    if (w.needs.length) h += `<p><b>${inn ? 'Always needed to clinch:' : 'Always part of being knocked out:'}</b> ${w.needs.map(([j, l, x]) => say(why.ms[why.open[j]], l, x)).join('; ')}.</p>`;
+    const L = w.list.slice(0, why.shown); let cov = 100 * w.covered / w.total; cov = w.covered === w.total ? 'every one' : `${Math.min(99.9, cov).toFixed(1)}%`;
+    h += `<p><b>${inn ? 'Each numbered option guarantees a spot' : 'Each numbered option knocks them out'}</b> if every result in it happens. Matches it leaves out can go either way.</p><ol>${L.map(x => `<li>${x.c.map(([j, l, y]) => `<span>${say(why.ms[why.open[j]], l, y)}</span>`).join('')}</li>`).join('')}</ol>`;
+    if (w.list.length > L.length) h += `<button type="button" data-more="1">Show ${Math.min(10, w.list.length - L.length)} more of ${w.list.length - L.length}</button>`;
+    h += `<p class="note" style="margin-top:8px">The full list of ${w.list.length} covers ${cov} of the combinations that ${inn ? 'clinch' : 'knock them out'}.${w.covered < w.total ? ' Use the checker below for any other combination.' : ''}</p>`;
+  }
+  el.innerHTML = h;
+}
+function drawTry() {
+  $('wtry').innerHTML = `<h3>Check an exact combination</h3><div class="try">${why.open.map((i, j) => { const m = why.ms[i]; return `<label>${m[0]}: ${g.teams[m[1]]} vs. ${g.teams[m[2]]}<select data-j="${j}" id="w-${j}"><option value="">Any</option>${[5, 4, 3, 2, 1, 0].map(x => `<option value="${x}">${x}-${5 - x}</option>`).join('')}</select></label>`; }).join('')}</div><p id="tryout" role="status"></p>`; drawTryOut();
+}
+function drawTryOut() {
+  const c = tallyWhy(why.pick), n = c[0] + c[1] + c[2], el = $('tryout'), any = Object.values(why.pick).some(x => x != null);
+  el.textContent = !any ? 'Pick results above to see if they clinch.' : c[1] === n ? `Clinched. The ${st.team} are in with these results.` : c[0] === n ? `Eliminated. The ${st.team} are out with these results.` : c[2] === n ? 'Tied. A Best of Five decides it.' : `Not settled yet. ${num(c[1])} of the ${num(n)} combinations left clinch.`;
+  el.style.cssText = tint(!any ? .5 : c[1] === n ? 1 : c[0] === n ? 0 : .5);
+}
+function board() {
+  const P = picks(), miss = g.m.filter(m => m[0] < 8 && m[3] == null), t = g.teams.indexOf(st.team);
+  const row = m => { const k = key(m), v = P[k]; if (m[3] != null) return `<div class="done ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><b>${m[3]}-${m[4]}</b></div>`; return `<label class="${v == null ? '' : 'set'} ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${m[0] < 8 ? `Match ${m[0]}: ` : ''}${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><select id="r-${k}" data-k="${k}"><option value="">${m[0] < 8 ? 'No result' : 'Not played'}</option>${[5, 4, 3, 2, 1, 0].map(x => `<option value="${x}"${v === x ? ' selected' : ''}>${x}-${5 - x}</option>`).join('')}</select></label>`; };
+  $('board').innerHTML = [8, 9, 10].map(w => `<div><h3>Match ${w}</h3>${g.m.filter(m => m[0] === w).map(row).join('')}</div>`).join('') + (miss.length ? `<div><h3>Missing on the stats site</h3>${miss.map(row).join('')}</div>` : '');
+}
+$('league').innerHTML = LG.map(l => `<option>${l}</option>`).join('');
+$('league').onchange = e => { st.league = e.target.value; if (!teamsIn(st.league).includes(st.team)) st.team = teamsIn(st.league)[0]; frec = ''; load(); };
+$('mode').onchange = e => { st.mode = e.target.value; load(); };
+$('team').onchange = e => { st.team = e.target.value; frec = ''; load(); };
+$('model').onchange = e => { st.model = e.target.value; save(); if (g) compute(); };
+$('frec').onchange = e => { frec = e.target.value === '' ? '' : +e.target.value; draw(); };
+$('pbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) return openWhy(b); if (b.dataset.side) { why.side = b.dataset.side; why.shown = 5; drawList(); $('wlist').querySelector(`[data-side=${why.side}]`).focus(); } if (b.dataset.more) { why.shown += 10; drawList(); } };
+$('pbody').onchange = e => { const j = e.target.dataset.j; if (j == null || !why?.v) return; why.pick[j] = e.target.value === '' ? null : +e.target.value; drawTryOut(); };
+$('sort').onchange = () => res && draw();
+$('rec').onclick = e => { const b = e.target.closest('button'); if (!b) return; const w = +b.dataset.w; frec = frec === w ? '' : w; draw(); $('rec').querySelector(`[data-w="${w}"]`).focus(); };
+$('stand').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.team = b.dataset.t; frec = ''; load(); scrollTo({ top: 0 }); };
+$('board').onchange = e => { const k = e.target.dataset.k, P = picks(); if (e.target.value === '') delete P[k]; else P[k] = +e.target.value; e.target.closest('label').classList.toggle('set', e.target.value !== ''); save(); compute(); };
+$('clear').onclick = () => { st.picks[gid()] = {}; save(); board(); compute(); };
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== slug() && fromHash()) { frec = ''; load(); } });
+if (!teamsIn(st.league).includes(st.team)) st.team = teamsIn(st.league)[0];
+fromHash(); load();
+get('data/meta.json').then(r => r.json()).then(m => { $('stamp').textContent = `${m.status}, updated ${new Date(m.updated).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+  const G = m.gaps || [], pc = p => p < .01 ? 'under 1%' : p > .99 ? 'over 99%' : Math.round(p * 100) + '%', el = $('gaps'); if (!G.length) return; el.hidden = false;
+  el.querySelector('p').innerHTML = `${G.length} match${G.length > 1 ? 'es have' : ' has'} no score, or one that doesn't add up, on the MLE stats site. A missing score counts as zero games won for both teams, so their odds are often too low. Here is where they could land with the real score. Other teams in the same super division can shift too.`;
+  el.querySelector('ul').innerHTML = G.map(x => { const e = document.createElement('li'); e.innerHTML = '<b></b><span></span>'; e.firstChild.textContent = `${x.bracket}, Match ${x.match}${x.listed ? ` (listed ${x.listed})` : ''}: `; e.lastChild.textContent = x.teams.map(([n, a, l, h]) => pc(l) === pc(h) ? pc(a) === pc(l) ? `${n} ${pc(a)} either way` : `${n} ${pc(a)} now, should be ${pc(l)}` : `${n} ${pc(a)} now, could be ${pc(l)} to ${pc(h)}`).join('; '); return e.outerHTML; }).join('');
+}).catch(() => {});
+}
+</script>
+</body></html>
