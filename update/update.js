@@ -43,6 +43,17 @@ function odds(m) {
   return out;
 }
 
+// Remembers each team's odds at the end of the previous match, so the site can show how they moved.
+function trackChange(groups, list) {
+  const file = path.join(DATA, 'change.json'), H = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { week: 0, b: {} }, before = JSON.stringify(H);
+  const done = Math.max(0, ...groups.filter(g => g.parent_group_title === SEASON && +g.end < Date.now()).map(g => +g.match_group_title.slice(6)));
+  const week = Math.max(H.week, list.some(b => b.head.m.some(m => m[0] === done + 1 && m[3] != null)) ? done + 1 : done), next = week > H.week; H.week = week;
+  for (const b of list) { const d = JSON.parse(fs.readFileSync(b.file, 'utf8')), h = H.b[b.name] ||= {}; for (const [k, W] of [['u', [1, 1, 1, 1, 1, 1]], ['c', [1, 5, 10, 10, 5, 1]]]) {
+    const cur = d[k].q.map(row => { let a = 0, n = 0; row.forEach((v, p) => { if (v == null) return; const w = W[Math.floor(p / 36)] * W[Math.floor(p / 6) % 6] * W[p % 6]; a += v * w; n += w; }); return +(a / n).toFixed(4); });
+    h[k] = { prev: !h[k] ? cur : next ? h[k].cur : h[k].prev, cur }; } }
+  const text = JSON.stringify(H); if (text !== before) fs.writeFileSync(file, text);
+}
+
 // The note under the site's title: every questionable result, with each team's odds now and the range they could fall in.
 function gapList(list) {
   return list.flatMap(b => (JSON.parse(fs.readFileSync(b.file, 'utf8')).gaps || []).map(g => { const m = b.head.m[g.i], [l, mode] = b.name.split('-'), T = b.head.teams;
@@ -107,6 +118,7 @@ async function main() {
     w.on('error', bad); w.on('message', r => { const b = byName.get(r.name); b.text = JSON.stringify({ ...b.head, ...r.odds }); console.log('counted', r.name); next(); }); next();
   })));
   for (const b of todo) fs.writeFileSync(b.file, b.text); // written only once every bracket has passed
+  trackChange(groups, list);
   const mf = path.join(DATA, 'meta.json'), old = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {}, text = status(groups, list), gaps = gapList(list);
   if (todo.length || old.status !== text || JSON.stringify(old.gaps) !== JSON.stringify(gaps)) fs.writeFileSync(mf, JSON.stringify({ status: text, updated: todo.length || !old.updated ? new Date().toISOString() : old.updated, gaps }));
   fs.writeFileSync(path.join(DATA, 'checked.json'), JSON.stringify({ at: new Date().toISOString() })); // time of this check, not saved to the repository

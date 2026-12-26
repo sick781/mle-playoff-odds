@@ -39,6 +39,15 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <header><div><h1>Unofficial MLE S20 Playoff Odds</h1><p><span id="stamp">Results through Match 7, pulled December 25, 2026</span><br><span id="checked"></span>Please DM sick on discord with any questions</p></div></header>
 <details id="gaps" hidden><summary>*** IMPORTANT NOTE, SEE DROPDOWN ***</summary><div><p></p><ul></ul></div></details>
 <main>
+<style>
+.views{display:flex;margin-top:16px;border:2px solid var(--line);width:300px}.views button{flex:1;border:0;font-weight:700;font-size:15px;padding:0 6px}.views button[aria-pressed=true]{background:var(--lab);color:#fff}
+#league-view .bar{margin-top:4px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
+#lt td.nm{text-align:left}#lt td.nm button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:3px 0}#lt td.nm button:focus-visible{outline:3px solid #2f7de1}
+#lt .sw{display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:1px solid var(--line)}#lt td.c{color:#111;font-weight:700}#lt tbody tr:nth-child(even){background:var(--alt)}
+#lt td.rk{color:var(--soft)}#lt .rk{width:44px}.chg{white-space:nowrap}
+@media(max-width:700px){#lt .xs{display:none}.views{width:100%}#lt td,#lt th{padding:7px 4px;font-size:13px}}
+</style>
+<div class="views" role="group" aria-label="View"><button type="button" id="vl">League overview</button><button type="button" id="vt">Team odds</button></div>
 <div class="pick">
 <label>Team<select id="team"></select></label>
 <label>League<select id="league"></select></label>
@@ -55,7 +64,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 .side{border:2px solid var(--line)}
 #banner{font-size:27px;font-weight:700;text-align:center;padding:14px 8px;border-bottom:2px solid var(--line);line-height:1.1}
 #banner small{display:block;font-size:14px;font-weight:400;margin-top:4px}
-.kv th{background:var(--lab);color:#fff;text-align:left;width:58%}.kv td{font-weight:700;color:#111}.kv .high{background:#b6d7a8}.kv .mid{background:#ffe599}.kv .low{background:#ea9999}
+.kv th{background:var(--lab);color:#fff;text-align:left;width:58%}.kv td{font-weight:700;color:#111}.kv small{display:block;font-size:13px;font-weight:400;margin-top:1px}.kv small[hidden]{display:none}.kv .high{background:#b6d7a8}.kv .mid{background:#ffe599}.kv .low{background:#ea9999}
 .kv th,.kv td{border-color:var(--line)}.kv tr.big td{font-size:22px}
 #rec th{background:var(--lab);color:#fff;border-color:var(--line);padding:5px}#rec td{padding:0;border-color:var(--line);color:#111}
 #rec th.l{background:#e06666;color:#111}#rec th.w{background:#93c47d;color:#111}
@@ -81,6 +90,10 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 @media(max-width:600px){.dw{display:none}#model{font-size:14px;padding:0 4px}}
 </style>
 <p id="err" role="alert" hidden></p>
+<section id="league-view" hidden><div class="bar"><h2 id="ltitle"></h2><div><label>Super division<select id="lsd"></select></label></div></div>
+<div id="lt"><table><thead><tr><th class="rk">#</th><th>Team</th><th class="xs">Super division</th><th class="xs">Division</th><th>Record</th><th class="xs">Win division</th><th class="xs">Super division spot</th><th>% Clinched</th><th id="lsince"></th></tr></thead><tbody id="lbody"></tbody></table></div>
+<p class="note" id="lnote" style="margin-top:8px"></p></section>
+<div id="team-view">
 <p id="warn" role="status" hidden></p>
 <div id="busy" role="status"><span id="busyt"></span><i><b id="busyb"></b></i></div>
 <div class="top">
@@ -90,7 +103,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <section class="side" aria-label="Team odds">
 <div id="banner"></div>
 <table class="kv"><tbody>
-<tr class="big"><th scope="row">% Clinched</th><td id="pin"></td></tr>
+<tr class="big"><th scope="row">% Clinched<small id="pchg" hidden></small></th><td id="pin"></td></tr>
 <tr><th scope="row">% Eliminated</th><td id="pout"></td></tr>
 <tr><th scope="row">Win division</th><td id="pdiv"></td></tr>
 <tr><th scope="row">Super division spot</th><td id="pwc"></td></tr>
@@ -119,6 +132,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <p class="note">Set any match and every table on this page recounts. Scores read left team first. Your entries are saved in this browser.</p><div id="board"></div></section>
 <section class="sec" id="stand"><h2 id="stitle"></h2><p class="note" id="snote"></p><div class="scroll"><table><thead><tr><th>Team</th><th>Record</th><th class="opt">Goal diff</th><th>Win division</th><th>Super division spot</th><th>% Clinched</th></tr></thead><tbody id="sbody"></tbody></table></div></section>
 <section class="sec" id="root"><h2 id="rtitle"></h2><p class="note">Other teams' matches, biggest effect first. The last two columns show your odds if that match is a 5-0 sweep either way.</p><div class="scroll"><table><thead><tr><th>Match</th><th>Root for</th><th>Against</th><th>Odds if they sweep</th><th>Odds if they get swept</th></tr></thead><tbody id="rbody"></tbody></table></div></section>
+</div>
 <style>.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px}.how p{max-width:65ch;margin:0 0 10px}@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="sec"><h2 style="margin-bottom:10px">How the odds are counted</h2><div class="how">
 <div><p><b>Who gets in.</b> First place in each division, then the next two best teams by record in the super division. That is four of eight teams.</p>
@@ -151,12 +165,14 @@ const fmt = p => p == null ? '–' : p === 1 ? '100.00%' : p === 0 ? '0.00%' : p
 const R = [234, 153, 153], Y = [255, 229, 153], G = [182, 215, 168];
 const tint = p => { if (p == null) return ''; const [a, b, t] = p < .5 ? [R, Y, p * 2] : [Y, G, p * 2 - 1]; return `background:rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; };
 const cell = p => `<td class="c" style="${tint(p)}">${fmt(p)}</td>`;
-let st = { league: LG[4], mode: 'Doubles', team: 'Pandas', model: 'u', picks: {} };
+let st = { league: LG[4], mode: 'Doubles', team: 'Pandas', model: 'u', view: 'league', picks: {} };
 try { Object.assign(st, JSON.parse(localStorage.getItem('mle20') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('mle20', JSON.stringify(st)); } catch {} };
-const slug = () => [st.league.split(' ')[0], st.mode, st.team].join('-').toLowerCase();
+const slug = () => [st.league.split(' ')[0], st.mode, st.view === 'league' ? 'overview' : st.team].join('-').toLowerCase();
 function fromHash() {
   const [l, m, t] = location.hash.slice(1).split('-'), L = LG.find(x => x.split(' ')[0].toLowerCase() === l), T = L && ALL.find(x => x.toLowerCase() === t);
+  if (L && t === 'overview') { st.view = 'league'; st.league = L; st.mode = m === 'standard' ? 'Standard' : 'Doubles'; oops = ''; return true; }
+  if (T) st.view = 'team';
   if (!T) return false; st.league = nearest(T, L); oops = has(T, L) ? '' : `The ${T} don't have a ${L} team, so this shows ${st.league}.`; st.mode = m === 'standard' ? 'Standard' : 'Doubles'; st.team = T; return true;
 }
 let g = null, res = null, frec = '', job = 0, workers = [], eng = null, rw = null, why = null;
@@ -166,10 +182,11 @@ const picks = () => st.picks[gid()] ||= {};
 async function get(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r; }
 async function load() {
   const mine = ++job; save(); try { history.replaceState(null, '', '#' + slug()); } catch {}
-  $('league').innerHTML = LG.map(l => has(st.team, l) ? `<option value="${l}" style="${lgStyle(l)}">${l}</option>` : `<option value="${l}" style="${GREY}">${l}</option>`).join('');
+  $('league').innerHTML = LG.map(l => st.view === 'league' || has(st.team, l) ? `<option value="${l}" style="${lgStyle(l)}">${l}</option>` : `<option value="${l}" style="${GREY}">${l}</option>`).join('');
   $('err').textContent = oops; $('err').hidden = !oops;
   $('league').value = st.league; $('league').style.cssText = lgStyle(st.league); $('mode').value = st.mode; $('model').value = st.model;
-  $('team').innerHTML = ALL.map(t => has(t, st.league) ? `<option value="${t}">${t}</option>` : `<option value="${t}" style="${GREY}">${t}</option>`).join(''); $('team').value = st.team;
+  $('team').innerHTML = (st.view === 'league' ? '<option value="">Pick a team</option>' : '') + ALL.map(t => has(t, st.league) ? `<option value="${t}">${t}</option>` : `<option value="${t}" style="${GREY}">${t}</option>`).join(''); $('team').value = st.view === 'league' ? '' : st.team;
+  const lv = st.view === 'league'; $('league-view').hidden = !lv; $('team-view').hidden = lv; $('counted').parentElement.hidden = $('flags').hidden = lv; $('vl').setAttribute('aria-pressed', lv); $('vt').setAttribute('aria-pressed', !lv); if (lv) return leagueView(mine);
   const id = gid();
   try { cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); } catch { stop(); $('busyt').textContent = "The data for this bracket didn't load. Reload the page to try again."; $('busy').classList.add('on'); return; }
   if (mine !== job) return; g = cache[id]; board(); compute();
@@ -216,10 +233,33 @@ function warn() {
   el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = `The ${st.team}${st.team.endsWith('s') ? "'" : "'s"} odds ${own.length ? 'will' : 'could'} change. `;
   el.lastChild.textContent = own.length ? own.map(x => { const s = g.m[x.i][1] === t ? 0 : 1, l = pc(x.lo[s]), h = pc(x.hi[s]); return `${name(x)} ${bad(x)}.${Object.keys(P).length ? '' : ` With the real score they would be ${l === h ? `at ${l}` : `somewhere from ${l} to ${h}`}.`}`; }).join(' ') : `${L.map(x => `${name(x)} ${bad(x)}`).join(', and ')}, and those teams are in the same super division.`;
 }
-function weighing() {
-  const fair = st.model === 'c', t = g.teams.indexOf(st.team), now = st.model;
+// ---- league overview ----
+let hist = null; const histP = get('data/change.json').then(r => r.json()).then(h => { hist = h; if (res && st.view !== 'league') sinceLast(); }).catch(() => {});
+const change = d => Math.abs(d) < .0005 ? 'No change' : `${d > 0 ? '\u25B2 ' : '\u25BC '}${Math.abs(d * 100).toFixed(1)}%`;
+// small line in the odds box: how % Clinched moved since the previous match (real results only)
+function sinceLast() {
+  const h = hist?.b[gid().toLowerCase()]?.[st.model], t = g.teams.indexOf(st.team), plain = !res.ms.some((m, i) => m !== g.m[i]); $('pchg').hidden = !h || !plain;
+  if (h) $('pchg').textContent = `${change(avg(res.q[t]) - h.prev[t])} from Match ${hist.week - 1}`;
+}
+let lsd = '';
+async function leagueView(mine) {
+  stop(); weighing(true); const L = st.league.split(' ')[0], sds = Object.keys(DIV).filter(s => teamsIn(st.league).includes(OF[DIV[s][0]].split(' ')[0]));
+  try { await Promise.all([histP, ...sds.map(async s => { const id = `${L}-${st.mode}-${s}`; cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); })]); } catch { $('ltitle').textContent = "The league data didn't load. Reload the page to try again."; return; }
+  if (mine !== job) return; if (lsd && !sds.includes(lsd)) lsd = '';
+  $('lsd').innerHTML = `<option value="">All ${sds.length}</option>` + sds.map(s => `<option>${s}</option>`).join(''); $('lsd').value = lsd;
+  let rows = [], nowN = 0; for (const s of sds) { const id = `${L}-${st.mode}-${s}`, b = cache[id], h = hist?.b[id.toLowerCase()]?.[st.model]; nowN = h ? hist.week : 0;
+    b.teams.forEach((n, t) => { let w = 0, l = 0; for (const m of b.m) if (m[3] != null) { if (m[1] === t) { w += m[3]; l += m[4]; } if (m[2] === t) { w += m[4]; l += m[3]; } }
+      const q = avg(b[st.model].q[t]), d = avg(b[st.model].d[t]); rows.push({ n, s, dv: b.div[t >> 2], w, l, q, d, ch: h ? q - h.prev[t] : null, gap: (b.gaps || []).some(x => b.m[x.i][1] === t || b.m[x.i][2] === t) }); }); }
+  if (lsd) rows = rows.filter(r => r.s === lsd); rows.sort((a, b) => b.q - a.q || b.d - a.d || b.w - a.w);
+  $('ltitle').textContent = `${st.league} ${st.mode} Overview`; $('lsince').textContent = nowN > 1 ? `Since Match ${nowN - 1}` : 'Change';
+  $('lbody').innerHTML = rows.map((r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm"><i class="sw" style="background:${COL[r.n].split(',')[0]}"></i><button type="button" data-t="${r.n}">${r.n}</button>${r.gap ? ' *' : ''}</td><td class="xs">${r.s}</td><td class="xs">${r.dv}</td><td>${r.w}-${r.l}</td><td class="xs">${fmt(r.d)}</td><td class="xs">${fmt(r.q - r.d < 1e-12 ? 0 : r.q - r.d)}</td>${cell(r.q)}<td class="chg">${r.ch == null ? '' : change(r.ch)}</td></tr>`).join('');
+  $('lnote').textContent = `Sorted by % Clinched. Four teams from each super division make it: the two division winners and the next two best records. Select a team to see its scenarios.${rows.some(r => r.gap) ? ' * This team has a match with a missing or odd score, so its odds will change. See the important note at the top.' : ''}`;
+}
+function weighing(short) {
+  const fair = st.model === 'c', t = short ? 0 : g.teams.indexOf(st.team), now = st.model;
   $('mline').textContent = fair ? 'Each game is a coin flip, so close scores are more common than sweeps.' : 'All six scores have the same chance, so a 5-0 is as likely as a 3-2.';
   $('mnow').innerHTML = `<b>You're using ${fair ? 'Every game 50/50' : 'Every scoreline equal'}.</b> ${$('mline').textContent}`;
+  if (short) { $('mex').hidden = true; return; }
   // compare the two settings for this team, unless results have been entered by hand
   const plain = !res.ms.some((m, i) => m !== g.m[i]); if (plain) { st.model = 'u'; const u = avg(g.u.q[t]); st.model = 'c'; const c = avg(g.c.q[t]); st.model = now; $('mex').textContent = `For this ${st.team} team, % Clinched is ${fmt(u)} with every scoreline equal and ${fmt(c)} with 50/50.`; }
   $('mex').hidden = !plain;
@@ -233,7 +273,7 @@ function draw() {
   const [bg, fg] = COL[st.team].split(','), ink = con(bg, fg) >= 3 ? fg : con(bg, '#ffffff') >= con(bg, '#111111') ? '#ffffff' : '#111111';
   $('banner').style.cssText = `background:${bg};color:${ink}`; $('banner').innerHTML = `${st.team}<small style="color:${con(bg, '#ffffff') >= 3.5 ? '#fff' : '#111'}">${r.w[t]}-${r.l[t]}, ${g.div[t >> 2]} division, ${g.sd}</small>`;
   const a = avg(q), dv = avg(d), mid = p => p >= 1 / 3 && p <= 2 / 3, put = (i, p) => { $(i).textContent = fmt(p); $(i).className = mid(p) ? 'mid' : p > .5 && i !== 'pout' ? 'high' : 'low'; }; // one third to two thirds is yellow; % Eliminated is never green
-  put('pin', a); put('pout', a === 1 ? 0 : a === 0 ? 1 : 1 - a); put('pdiv', dv); put('pwc', Math.max(0, a - dv) < 1e-12 ? 0 : a - dv);
+  put('pin', a); sinceLast(); put('pout', a === 1 ? 0 : a === 0 ? 1 : 1 - a); put('pdiv', dv); put('pwc', Math.max(0, a - dv) < 1e-12 ? 0 : a - dv);
   const rows = Array.from({ length: 16 }, (_, w) => [w, avg(q, p => wins(p) === w)]);
   if (frec !== '' && rows[frec][1] == null) frec = '';
   $('rec').tBodies[0].innerHTML = rows.map(([w, p]) => `<tr class="${frec === w ? 'on' : ''}"><td class="n">${w}</td><td class="n">${15 - w}</td><td style="${p == null ? 'color:var(--soft)' : tint(p)}">${p == null ? '–' : `<button type="button" data-w="${w}" aria-label="Show ${w}-${15 - w} finishes">${fmt(p)}</button>`}</td></tr>`).join('');
@@ -312,15 +352,19 @@ function board() {
   $('board').innerHTML = [8, 9, 10].map(w => `<div><h3>Match ${w}</h3>${g.m.filter(m => m[0] === w).map(row).join('')}</div>`).join('') + (miss.length ? `<div><h3>Missing on the stats site</h3>${miss.map(row).join('')}</div>` : '');
 }
 $('league').onchange = e => {
-  const l = e.target.value; oops = has(st.team, l) ? '' : `The ${st.team} don't have a ${l} team. Pick a different team to see ${l}.`;
+  const l = e.target.value; oops = st.view === 'league' || has(st.team, l) ? '' : `The ${st.team} don't have a ${l} team. Pick a different team to see ${l}.`;
   if (oops) { $('err').textContent = oops; $('err').hidden = false; e.target.value = st.league; return; } // stay on the league they were viewing
   st.league = l; frec = ''; load();
 };
 $('mode').onchange = e => { oops = ''; st.mode = e.target.value; load(); };
-$('team').onchange = e => { const t = e.target.value, l = nearest(t, st.league); oops = l === st.league ? '' : `The ${t} don't have a ${st.league} team, so this shows ${l}.`; st.team = t; st.league = l; frec = ''; load(); };
-$('model').onchange = e => { st.model = e.target.value; save(); if (g) compute(); };
+$('team').onchange = e => { if (!e.target.value) return; st.view = 'team'; const t = e.target.value, l = nearest(t, st.league); oops = l === st.league ? '' : `The ${t} don't have a ${st.league} team, so this shows ${l}.`; st.team = t; st.league = l; frec = ''; load(); };
+$('model').onchange = e => { st.model = e.target.value; save(); if (st.view === 'league') load(); else if (g) compute(); };
 $('mbtn').onclick = () => { const o = $('diff').hidden; $('diff').hidden = !o; $('mbtn').setAttribute('aria-expanded', o); };
 document.querySelectorAll('#diff [data-w]').forEach(e => { const w = e.dataset.w === 'c' ? BN : [1, 1, 1, 1, 1, 1], T = w.reduce((a, b) => a + b), M = 10 / 32; e.innerHTML = [5, 4, 3, 2, 1, 0].map(k => `<div class="br"><span>${k}-${5 - k}</span><i style="width:${100 * w[k] / T / M}%"></i><span>${(100 * w[k] / T).toFixed(1)}%</span></div>`).join(''); });
+$('vl').onclick = () => { st.view = 'league'; oops = ''; load(); };
+$('vt').onclick = () => { st.view = 'team'; const l = nearest(st.team, st.league); oops = l === st.league ? '' : `The ${st.team} don't have a ${st.league} team, so this shows ${l}.`; st.league = l; load(); };
+$('lsd').onchange = e => { lsd = e.target.value; load(); };
+$('lbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.view = 'team'; st.team = b.dataset.t; oops = ''; frec = ''; load(); scrollTo({ top: 0 }); };
 $('frec').onchange = e => { frec = e.target.value === '' ? '' : +e.target.value; draw(); };
 $('pbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) return openWhy(b); if (b.dataset.side) { why.side = b.dataset.side; why.shown = 5; drawList(); $('wlist').querySelector(`[data-side=${why.side}]`).focus(); } if (b.dataset.more) { why.shown += 10; drawList(); } };
 $('pbody').onchange = e => { const j = e.target.dataset.j; if (j == null || !why?.v) return; why.pick[j] = e.target.value === '' ? null : +e.target.value; drawTryOut(); };
