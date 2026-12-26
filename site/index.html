@@ -26,7 +26,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 .pick label{font-size:14px;font-weight:700;display:grid;gap:4px}.pick select{width:100%;font-weight:700}
 #league{background:var(--gold);color:#111}.pick{align-items:start}
 #mline{display:none;font-size:13px;line-height:1.35;color:var(--soft);margin-top:6px}
-.wl{display:flex;align-items:center;gap:7px;height:20.3px;margin-bottom:4px}#model{font-size:14px}.wl label{display:block}
+.wl{display:flex;align-items:center;gap:7px;height:20.3px;margin-bottom:4px}#model{font-size:14px}@media(max-width:600px){.wl{gap:5px}.wl label{font-size:12px!important;white-space:nowrap}#mbtn{flex:none}}.wl label{display:block}
 #mbtn{position:relative;min-height:0;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--lab);color:#fff;font-size:13px;font-weight:700;line-height:20px}#mbtn::after{content:'';position:absolute;inset:-10px}#mbtn[aria-expanded=true]{background:var(--orange);color:#111}
 #mnow{font-size:15px;margin:0 0 12px}
 #diff{border:2px solid var(--line);background:var(--alt);padding:14px 16px;margin:0 0 18px;font-size:14px}.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.5fr);gap:12px 32px}.cmp p{margin:0 0 8px}.cmp p:last-child{margin:0}
@@ -41,9 +41,9 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <main>
 <style>
 .views{display:flex;margin-top:16px;border:2px solid var(--line);width:300px}.views button{flex:1;border:0;font-weight:700;font-size:15px;padding:0 6px}.views button[aria-pressed=true]{background:var(--lab);color:#fff}
-#league-view .bar{margin-top:4px}#league-view .bar label{font-weight:700;gap:4px}#lsd{font-weight:700;min-width:140px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
+#league-view .bar{margin-top:4px}#league-view .bar label{font-weight:700;gap:4px;text-align:center}#lsd{font-weight:700;min-width:140px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
 #lt td.nm{text-align:left}#lt td.nm button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:3px 0}#lt td.nm button:focus-visible{outline:3px solid #2f7de1}
-#lt .sw{display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:1px solid var(--line)}#lt td.c{color:#111;font-weight:700}#lt tbody tr:nth-child(even){background:var(--alt)}
+#lt td.c{color:#111;font-weight:700}#lt tbody tr:nth-child(even){background:var(--alt)}
 #lt td.rk{color:var(--soft)}#lt .rk{width:44px}.chg{white-space:nowrap}
 @media(max-width:700px){#lt .xs{display:none}.views{width:100%}#lt td,#lt th{padding:7px 4px;font-size:13px}}
 </style>
@@ -252,7 +252,7 @@ async function leagueView(mine) {
       const q = avg(b[st.model].q[t]), d = avg(b[st.model].d[t]); rows.push({ n, s, dv: b.div[t >> 2], w, l, q, d, ch: h ? q - h.prev[t] : null, gap: (b.gaps || []).some(x => b.m[x.i][1] === t || b.m[x.i][2] === t) }); }); }
   if (lsd) rows = rows.filter(r => r.s === lsd); rows.sort((a, b) => b.q - a.q || b.d - a.d || b.w - a.w);
   $('ltitle').textContent = `${st.league} ${st.mode} Overview`; $('lsince').textContent = nowN > 1 ? `Since Match ${nowN - 1}` : 'Change';
-  $('lbody').innerHTML = rows.map((r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm"><i class="sw" style="background:${COL[r.n].split(',')[0]}"></i><button type="button" data-t="${r.n}">${r.n}</button>${r.gap ? ' *' : ''}</td><td class="xs">${r.s}</td><td class="xs">${r.dv}</td><td>${r.w}-${r.l}</td><td class="xs">${fmt(r.d)}</td><td class="xs">${fmt(r.q - r.d < 1e-12 ? 0 : r.q - r.d)}</td>${cell(r.q)}<td class="chg">${r.ch == null ? '' : change(r.ch)}</td></tr>`).join('');
+  $('lbody').innerHTML = rows.map((r, i) => `<tr><td class="rk">${i + 1}</td><td class="nm"><button type="button" data-t="${r.n}">${r.n}</button>${r.gap ? ' *' : ''}</td><td class="xs">${r.s}</td><td class="xs">${r.dv}</td><td>${r.w}-${r.l}</td><td class="xs">${fmt(r.d)}</td><td class="xs">${fmt(r.q - r.d < 1e-12 ? 0 : r.q - r.d)}</td>${cell(r.q)}<td class="chg">${r.ch == null ? '' : change(r.ch)}</td></tr>`).join('');
   $('lnote').textContent = `Sorted by % Clinched. Four teams from each super division make it: the two division winners and the next two best records. Select a team to see its scenarios.${rows.some(r => r.gap) ? ' * This team has a match with a missing or odd score, so its odds will change. See the important note at the top.' : ''}`;
 }
 function weighing(short) {
