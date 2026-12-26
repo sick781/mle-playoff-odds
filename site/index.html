@@ -222,7 +222,7 @@ function draw() {
   let ps = q.map((v, p) => p).filter(p => q[p] != null && (frec === '' || wins(p) === frec)); const total = q.filter(v => v != null).length;
   if ($('sort').value !== 'p') { const s = $('sort').value === 'b' ? -1 : 1; ps.sort((x, y) => s * (q[x] - q[y]) || x - y); }
   $('pbody').innerHTML = ps.map(p => { const k = digs(p), w = wins(p), v = q[p]; return `<tr><td class="c${v > 0 && v < 1 ? ' dep' : ''}" style="${tint(v)}">${v === 1 ? 'Clinched' : v === 0 ? 'Eliminated' : `<button type="button" data-p="${p}" aria-expanded="false">Depends</button>`}</td>${k.map(x => `<td>${x}-${5 - x}</td>`).join('')}<td>${w}-${15 - w}</td><td class="fin">${base[0] + w}-${base[1] + 15 - w}</td><td class="dw">${fmt(d[p])}</td>${cell(v)}</tr>`; }).join('');
-  $('ptitle').textContent = `Every way the ${st.team} can finish`;
+  $('ptitle').textContent = `${st.team} Playoff Scenarios`;
   const inn = q.filter(v => v === 1).length, out = q.filter(v => v === 0).length;
   $('pnote').textContent = `Showing ${ps.length} of ${total}. Scores are ${st.team} wins first. ${inn} clinch${inn === 1 ? 'es' : ''} no matter what else happens, ${out} ${out === 1 ? 'is' : 'are'} eliminated no matter what, and ${total - inn - out} depend on other matches${left ? '' : ' or a Best of Five'}.${total > inn + out ? ' Select Depends to see the results they need.' : ''}`;
    $('counted').textContent = left ? `This super division has ${left} match${left > 1 ? 'es' : ''} left, and each can end six ways. That is ${(6 ** left).toLocaleString('en-US')} possible finishes, and every one is counted. None are sampled.` : 'Every match in this super division has a result, so nothing is left to count.';
