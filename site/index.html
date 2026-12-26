@@ -33,9 +33,9 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <details id="gaps" hidden><summary>*** IMPORTANT NOTE, see dropdown ***</summary><div><p></p><ul></ul></div></details>
 <main>
 <div class="pick">
+<label>Team<select id="team"></select></label>
 <label>League<select id="league"></select></label>
 <label>Mode<select id="mode"><option>Doubles</option><option>Standard</option></select></label>
-<label>Team<select id="team"></select></label>
 <label>How to weigh outcomes<select id="model"><option value="u">Every scoreline equal</option><option value="c">Every game 50/50</option></select></label>
 </div>
 <style>
@@ -61,12 +61,14 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 .why p{margin:0 0 8px}.why h3{font-size:16px;margin:14px 0 6px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--orange);color:#111;font-weight:700}
 .why ol{margin:0 0 10px;padding-left:28px}.why li{padding:7px 0;border-top:1px solid var(--hair)}.why li span{display:block}.why li small{color:var(--soft);font-size:13px}
 .try{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}.try label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;align-items:center;font-size:14px}.try select{font-size:16px;padding:0 2px}#tryout{font-weight:700;padding:8px 10px;color:#111;margin:10px 0 0;background:#ffe599}
+#err{color:light-dark(#b00020,#ff9a9a);font-size:14px;font-weight:700;margin:-6px 0 14px}
 #warn{border:2px solid var(--line);background:light-dark(#fff2cc,#3a3115);padding:10px 12px;margin:0 0 16px;font-size:15px}
 #busy{display:none;border:2px solid var(--line);padding:10px 12px;margin-bottom:14px;background:var(--gold);color:#111}#busy.on{display:block}
 #busy i{display:block;height:8px;background:#fff;margin-top:6px}#busy b{display:block;height:8px;background:var(--navy);width:0}
 @media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.top>*{grid-column:1!important;grid-row:auto!important}.top>.side{order:-1;margin-bottom:20px}#paths{position:static;max-height:70vh}#paths td,#paths thead th{padding:5px 3px;font-size:13px}.fin{display:none}}
 @media(max-width:600px){.dw{display:none}#model{font-size:14px;padding:0 4px}}
 </style>
+<p id="err" role="alert" hidden></p>
 <p id="warn" role="status" hidden></p>
 <div id="busy" role="status"><span id="busyt"></span><i><b id="busyb"></b></i></div>
 <div class="top">
@@ -125,6 +127,10 @@ const DIV = {North:['Arctic','Mystic'],South:['Sky','Storm'],West:['Tropic','Vol
 const OF = {Arctic:'Foxes Puffins Sabres Tyrants',Mystic:'Comets Eclipse Spectre Wizards',Sky:'Aviators Hive Hurricanes Jets',Storm:'Blizzard Lightning Shadow Wolves',Tropic:'Ducks Hawks Pirates Sharks',Volcanic:'Demolition Dodgers Elite Flames',Forge:'Express Knights Outlaws Spartans',Sun:'Bears Bulls Pandas Rhinos'};
 const sdOf = n => Object.keys(DIV).find(s => DIV[s].some(d => OF[d].split(' ').includes(n)));
 const teamsIn = l => Object.keys(DIV).filter(s => l === LG[0] ? s === 'North' || s === 'West' : l === LG[4] ? s === 'South' || s === 'East' : true).flatMap(s => DIV[s].flatMap(d => OF[d].split(' '))).sort();
+const ALL = Object.values(OF).flatMap(x => x.split(' ')).sort(), has = (t, l) => teamsIn(l).includes(t);
+// every team has Academy, Champion and Master; only half have Foundation and the other half Premier
+const nearest = (t, l) => has(t, l) ? l : l === LG[0] ? LG[1] : LG[3], GREY = 'background-color:#d0d0d0;color:#6b6b6b';
+let oops = '';
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const lgStyle = l => `background-color:${LCOL[l]};color:${con(LCOL[l], '#ffffff') > con(LCOL[l], '#111111') ? '#fff' : '#111'}`;
@@ -137,8 +143,8 @@ try { Object.assign(st, JSON.parse(localStorage.getItem('mle20') || '{}')); } ca
 const save = () => { try { localStorage.setItem('mle20', JSON.stringify(st)); } catch {} };
 const slug = () => [st.league.split(' ')[0], st.mode, st.team].join('-').toLowerCase();
 function fromHash() {
-  const [l, m, t] = location.hash.slice(1).split('-'), L = LG.find(x => x.split(' ')[0].toLowerCase() === l), T = L && teamsIn(L).find(x => x.toLowerCase() === t);
-  if (!T) return false; st.league = L; st.mode = m === 'standard' ? 'Standard' : 'Doubles'; st.team = T; return true;
+  const [l, m, t] = location.hash.slice(1).split('-'), L = LG.find(x => x.split(' ')[0].toLowerCase() === l), T = L && ALL.find(x => x.toLowerCase() === t);
+  if (!T) return false; st.league = nearest(T, L); oops = has(T, L) ? '' : `The ${T} don't have a ${L} team, so this shows ${st.league}.`; st.mode = m === 'standard' ? 'Standard' : 'Doubles'; st.team = T; return true;
 }
 let g = null, res = null, frec = '', job = 0, workers = [], eng = null, rw = null, why = null;
 const cache = {}, key = m => `${m[0]}-${g.teams[m[1]]}-${g.teams[m[2]]}`;
@@ -147,8 +153,10 @@ const picks = () => st.picks[gid()] ||= {};
 async function get(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r; }
 async function load() {
   const mine = ++job; save(); try { history.replaceState(null, '', '#' + slug()); } catch {}
+  $('league').innerHTML = LG.map(l => has(st.team, l) ? `<option value="${l}" style="${lgStyle(l)}">${l}</option>` : `<option value="${l}" style="${GREY}">${l} (no ${st.team} team)</option>`).join('');
+  $('err').textContent = oops; $('err').hidden = !oops;
   $('league').value = st.league; $('league').style.cssText = lgStyle(st.league); $('mode').value = st.mode; $('model').value = st.model;
-  $('team').innerHTML = teamsIn(st.league).map(t => `<option>${t}</option>`).join(''); $('team').value = st.team;
+  $('team').innerHTML = ALL.map(t => has(t, st.league) ? `<option value="${t}">${t}</option>` : `<option value="${t}" style="${GREY}">${t} (no ${st.league.split(' ')[0]})</option>`).join(''); $('team').value = st.team;
   const id = gid();
   try { cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); } catch { stop(); $('busyt').textContent = "The data for this bracket didn't load. Reload the page to try again."; $('busy').classList.add('on'); return; }
   if (mine !== job) return; g = cache[id]; board(); compute();
@@ -281,17 +289,20 @@ function board() {
   const row = m => { const k = key(m), v = P[k]; if (m[3] != null) return `<div class="done ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><b>${m[3]}-${m[4]}</b></div>`; return `<label class="${v == null ? '' : 'set'} ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${m[0] < 8 ? `Match ${m[0]}: ` : ''}${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><select id="r-${k}" data-k="${k}"><option value="">${m[0] < 8 ? 'No result' : 'Not played'}</option>${[5, 4, 3, 2, 1, 0].map(x => `<option value="${x}"${v === x ? ' selected' : ''}>${x}-${5 - x}</option>`).join('')}</select></label>`; };
   $('board').innerHTML = [8, 9, 10].map(w => `<div><h3>Match ${w}</h3>${g.m.filter(m => m[0] === w).map(row).join('')}</div>`).join('') + (miss.length ? `<div><h3>Missing on the stats site</h3>${miss.map(row).join('')}</div>` : '');
 }
-$('league').innerHTML = LG.map(l => `<option style="${lgStyle(l)}">${l}</option>`).join('');
-$('league').onchange = e => { st.league = e.target.value; if (!teamsIn(st.league).includes(st.team)) st.team = teamsIn(st.league)[0]; frec = ''; load(); };
-$('mode').onchange = e => { st.mode = e.target.value; load(); };
-$('team').onchange = e => { st.team = e.target.value; frec = ''; load(); };
+$('league').onchange = e => {
+  const l = e.target.value; oops = has(st.team, l) ? '' : `The ${st.team} don't have a ${l} team. Pick a different team to see ${l}.`;
+  if (oops) { $('err').textContent = oops; $('err').hidden = false; e.target.value = st.league; return; } // stay on the league they were viewing
+  st.league = l; frec = ''; load();
+};
+$('mode').onchange = e => { oops = ''; st.mode = e.target.value; load(); };
+$('team').onchange = e => { const t = e.target.value, l = nearest(t, st.league); oops = l === st.league ? '' : `The ${t} don't have a ${st.league} team, so this shows ${l}.`; st.team = t; st.league = l; frec = ''; load(); };
 $('model').onchange = e => { st.model = e.target.value; save(); if (g) compute(); };
 $('frec').onchange = e => { frec = e.target.value === '' ? '' : +e.target.value; draw(); };
 $('pbody').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p) return openWhy(b); if (b.dataset.side) { why.side = b.dataset.side; why.shown = 5; drawList(); $('wlist').querySelector(`[data-side=${why.side}]`).focus(); } if (b.dataset.more) { why.shown += 10; drawList(); } };
 $('pbody').onchange = e => { const j = e.target.dataset.j; if (j == null || !why?.v) return; why.pick[j] = e.target.value === '' ? null : +e.target.value; drawTryOut(); };
 $('sort').onchange = () => res && draw();
 $('rec').onclick = e => { const b = e.target.closest('button'); if (!b) return; const w = +b.dataset.w; frec = frec === w ? '' : w; draw(); $('rec').querySelector(`[data-w="${w}"]`).focus(); };
-$('stand').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.team = b.dataset.t; frec = ''; load(); scrollTo({ top: 0 }); };
+$('stand').onclick = e => { const b = e.target.closest('button'); if (!b) return; oops = ''; st.team = b.dataset.t; frec = ''; load(); scrollTo({ top: 0 }); };
 $('board').onchange = e => { const k = e.target.dataset.k, P = picks(); if (e.target.value === '') delete P[k]; else P[k] = +e.target.value; e.target.closest('label').classList.toggle('set', e.target.value !== ''); save(); compute(); };
 $('clear').onclick = () => { st.picks[gid()] = {}; save(); board(); compute(); };
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== slug() && fromHash()) { frec = ''; load(); } });
