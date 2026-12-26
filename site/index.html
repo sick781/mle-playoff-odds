@@ -119,6 +119,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <script>
 {
 const $ = i => document.getElementById(i), LG = ['Foundation League', 'Academy League', 'Champion League', 'Master League', 'Premier League'];
+const LCOL = { 'Foundation League': '#4ebeec', 'Academy League': '#0085fa', 'Champion League': '#7e55ce', 'Master League': '#d10057', 'Premier League': '#e2b22d' };
 const COL = {Aviators:'#006847,#b7b7b7',Bears:'#62b6fe,#030029',Blizzard:'#385470,#a3bad2',Bulls:'#c30000,#111111',Comets:'#2db4e3,#f6518d',Demolition:'#148c32,#fdc622',Dodgers:'#041e42,#e7e9ea',Ducks:'#00788c,#ffd100',Eclipse:'#261447,#ff6c11',Elite:'#572a84,#ea9300',Express:'#00254c,#eeb311',Flames:'#c92a06,#f6c432',Foxes:'#ea6409,#ffffff',Hawks:'#c30000,#0199b5',Hive:'#ffa000,#111111',Hurricanes:'#005030,#f47321',Jets:'#0a2b58,#c7102e',Knights:'#b20000,#8e8e8e',Lightning:'#002868,#ffffff',Outlaws:'#981821,#231c09',Pandas:'#006100,#111111',Pirates:'#333739,#ffffff',Puffins:'#ec2c0d,#9bf9ff',Rhinos:'#7d7d7d,#d9d9d9',Sabres:'#f36a22,#111111',Shadow:'#333739,#d3bc8d',Sharks:'#329393,#f36a24',Spartans:'#7b1515,#ffb612',Spectre:'#58427c,#4dcf74',Tyrants:'#98012e,#c4a87d',Wizards:'#0066b2,#fdb927',Wolves:'#8ebae3,#221c35'};
 const DIV = {North:['Arctic','Mystic'],South:['Sky','Storm'],West:['Tropic','Volcanic'],East:['Forge','Sun']};
 const OF = {Arctic:'Foxes Puffins Sabres Tyrants',Mystic:'Comets Eclipse Spectre Wizards',Sky:'Aviators Hive Hurricanes Jets',Storm:'Blizzard Lightning Shadow Wolves',Tropic:'Ducks Hawks Pirates Sharks',Volcanic:'Demolition Dodgers Elite Flames',Forge:'Express Knights Outlaws Spartans',Sun:'Bears Bulls Pandas Rhinos'};
@@ -126,6 +127,7 @@ const sdOf = n => Object.keys(DIV).find(s => DIV[s].some(d => OF[d].split(' ').i
 const teamsIn = l => Object.keys(DIV).filter(s => l === LG[0] ? s === 'North' || s === 'West' : l === LG[4] ? s === 'South' || s === 'East' : true).flatMap(s => DIV[s].flatMap(d => OF[d].split(' '))).sort();
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const lgStyle = l => `background-color:${LCOL[l]};color:${con(LCOL[l], '#ffffff') > con(LCOL[l], '#111111') ? '#fff' : '#111'}`;
 const fmt = p => p == null ? '–' : p === 1 ? '100.00%' : p === 0 ? '0.00%' : p > .99995 ? '>99.99%' : p < .00005 ? '<0.01%' : (p * 100).toFixed(2) + '%';
 const R = [234, 153, 153], Y = [255, 229, 153], G = [182, 215, 168];
 const tint = p => { if (p == null) return ''; const [a, b, t] = p < .5 ? [R, Y, p * 2] : [Y, G, p * 2 - 1]; return `background:rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; };
@@ -145,7 +147,7 @@ const picks = () => st.picks[gid()] ||= {};
 async function get(u) { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r; }
 async function load() {
   const mine = ++job; save(); try { history.replaceState(null, '', '#' + slug()); } catch {}
-  $('league').value = st.league; $('mode').value = st.mode; $('model').value = st.model;
+  $('league').value = st.league; $('league').style.cssText = lgStyle(st.league); $('mode').value = st.mode; $('model').value = st.model;
   $('team').innerHTML = teamsIn(st.league).map(t => `<option>${t}</option>`).join(''); $('team').value = st.team;
   const id = gid();
   try { cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); } catch { stop(); $('busyt').textContent = "The data for this bracket didn't load. Reload the page to try again."; $('busy').classList.add('on'); return; }
@@ -279,7 +281,7 @@ function board() {
   const row = m => { const k = key(m), v = P[k]; if (m[3] != null) return `<div class="done ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><b>${m[3]}-${m[4]}</b></div>`; return `<label class="${v == null ? '' : 'set'} ${m[1] === t || m[2] === t ? 'mine' : ''}"><span>${m[0] < 8 ? `Match ${m[0]}: ` : ''}${g.teams[m[1]]} vs. ${g.teams[m[2]]}</span><select id="r-${k}" data-k="${k}"><option value="">${m[0] < 8 ? 'No result' : 'Not played'}</option>${[5, 4, 3, 2, 1, 0].map(x => `<option value="${x}"${v === x ? ' selected' : ''}>${x}-${5 - x}</option>`).join('')}</select></label>`; };
   $('board').innerHTML = [8, 9, 10].map(w => `<div><h3>Match ${w}</h3>${g.m.filter(m => m[0] === w).map(row).join('')}</div>`).join('') + (miss.length ? `<div><h3>Missing on the stats site</h3>${miss.map(row).join('')}</div>` : '');
 }
-$('league').innerHTML = LG.map(l => `<option>${l}</option>`).join('');
+$('league').innerHTML = LG.map(l => `<option style="${lgStyle(l)}">${l}</option>`).join('');
 $('league').onchange = e => { st.league = e.target.value; if (!teamsIn(st.league).includes(st.team)) st.team = teamsIn(st.league)[0]; frec = ''; load(); };
 $('mode').onchange = e => { st.mode = e.target.value; load(); };
 $('team').onchange = e => { st.team = e.target.value; frec = ''; load(); };
