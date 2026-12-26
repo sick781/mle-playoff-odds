@@ -41,7 +41,7 @@ h1{font-size:clamp(28px,4.4vw,42px);line-height:1.05}header p{font-size:14px;tex
 <main>
 <style>
 .views{display:flex;margin-top:16px;border:2px solid var(--line);width:300px}.views button{flex:1;border:0;font-weight:700;font-size:15px;padding:0 6px}.views button[aria-pressed=true]{background:var(--lab);color:#fff}
-#league-view .bar{margin-top:4px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
+#league-view .bar{margin-top:4px}#league-view .bar label{font-weight:700;gap:4px}#lsd{font-weight:700;min-width:140px}#lt{border:2px solid var(--line)}#lt th{background:var(--steel);color:#111;border-color:#111;font-size:14px;position:sticky;top:0}#lt td,#lt th{padding:7px 8px}
 #lt td.nm{text-align:left}#lt td.nm button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:3px 0}#lt td.nm button:focus-visible{outline:3px solid #2f7de1}
 #lt .sw{display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:1px solid var(--line)}#lt td.c{color:#111;font-weight:700}#lt tbody tr:nth-child(even){background:var(--alt)}
 #lt td.rk{color:var(--soft)}#lt .rk{width:44px}.chg{white-space:nowrap}
@@ -246,7 +246,7 @@ async function leagueView(mine) {
   stop(); weighing(true); const L = st.league.split(' ')[0], sds = Object.keys(DIV).filter(s => teamsIn(st.league).includes(OF[DIV[s][0]].split(' ')[0]));
   try { await Promise.all([histP, ...sds.map(async s => { const id = `${L}-${st.mode}-${s}`; cache[id] ||= await (await get(`data/${id.toLowerCase()}.json`)).json(); })]); } catch { $('ltitle').textContent = "The league data didn't load. Reload the page to try again."; return; }
   if (mine !== job) return; if (lsd && !sds.includes(lsd)) lsd = '';
-  $('lsd').innerHTML = `<option value="">All ${sds.length}</option>` + sds.map(s => `<option>${s}</option>`).join(''); $('lsd').value = lsd;
+  $('lsd').innerHTML = `<option value="">All ${sds.length}</option>` + ['North', 'South', 'East', 'West'].filter(s => sds.includes(s)).map(s => `<option>${s}</option>`).join(''); $('lsd').value = lsd;
   let rows = [], nowN = 0; for (const s of sds) { const id = `${L}-${st.mode}-${s}`, b = cache[id], h = hist?.b[id.toLowerCase()]?.[st.model]; nowN = h ? hist.week : 0;
     b.teams.forEach((n, t) => { let w = 0, l = 0; for (const m of b.m) if (m[3] != null) { if (m[1] === t) { w += m[3]; l += m[4]; } if (m[2] === t) { w += m[4]; l += m[3]; } }
       const q = avg(b[st.model].q[t]), d = avg(b[st.model].d[t]); rows.push({ n, s, dv: b.div[t >> 2], w, l, q, d, ch: h ? q - h.prev[t] : null, gap: (b.gaps || []).some(x => b.m[x.i][1] === t || b.m[x.i][2] === t) }); }); }
