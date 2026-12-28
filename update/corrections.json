@@ -1,4 +1,8 @@
 [
   { "league": "Champion League", "mode": "Doubles", "match": 7, "teams": ["Lightning", "Shadow"], "score": [5, 0] },
-  { "league": "Champion League", "mode": "Standard", "match": 7, "teams": ["Blizzard", "Wolves"], "score": [2, 3] }
+  { "league": "Champion League", "mode": "Standard", "match": 7, "teams": ["Blizzard", "Wolves"], "score": [2, 3] },
+  { "league": "Academy League", "mode": "Doubles", "match": 5, "teams": ["Spartans", "Outlaws"], "score": [3, 2] },
+  { "league": "Premier League", "mode": "Standard", "match": 3, "teams": ["Hive", "Jets"], "score": [5, 0] },
+  { "league": "Foundation League", "mode": "Doubles", "match": 2, "teams": ["Spectre", "Wizards"], "score": [4, 1] },
+  { "league": "Champion League", "mode": "Standard", "match": 3, "teams": ["Hawks", "Sharks"], "score": [3, 2] }
 ]
